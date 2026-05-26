@@ -33,6 +33,7 @@ CREATE TABLE barbers (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   barbershop_id UUID REFERENCES barbershops(id) ON DELETE CASCADE,
   profile_id UUID REFERENCES profiles(id) ON DELETE CASCADE,
+  name TEXT, -- Novo: Permite cadastrar barbeiro sem ele ter criado conta ainda
   specialty TEXT,
   is_active BOOLEAN DEFAULT TRUE,
   created_at TIMESTAMPTZ DEFAULT NOW()

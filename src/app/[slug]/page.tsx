@@ -29,7 +29,7 @@ export default async function PublicBookingPage(props: { params: Promise<{ slug:
   // 3. Fetch active barbers for this shop
   const { data: barbers } = await supabase
     .from("barbers")
-    .select("id, specialty, profile:profiles(full_name)")
+    .select("id, specialty, name, profile:profiles(full_name)")
     .eq("barbershop_id", shop.id)
     .eq("is_active", true);
 
@@ -103,20 +103,22 @@ export default async function PublicBookingPage(props: { params: Promise<{ slug:
               </Card>
             </label>
 
-            {barbers?.map((barber) => (
-              <label key={barber.id} className="relative cursor-pointer">
-                <input type="radio" name="barber" className="peer sr-only" />
-                <Card className="p-4 bg-black/40 border-white/10 hover:border-primary/50 transition-all peer-checked:border-primary peer-checked:bg-primary/5 flex flex-col items-center text-center">
-                  <div className="w-12 h-12 rounded-full bg-secondary flex items-center justify-center mb-3 uppercase font-bold text-lg">
-                    {/* @ts-ignore */}
-                    {barber.profile?.full_name?.charAt(0) || 'B'}
-                  </div>
-                  {/* @ts-ignore */}
-                  <h4 className="font-medium text-sm line-clamp-1">{barber.profile?.full_name || 'Barbeiro'}</h4>
-                  <p className="text-xs text-primary mt-1">{barber.specialty || 'Geral'}</p>
-                </Card>
-              </label>
-            ))}
+            {barbers?.map((barber) => {
+              // @ts-ignore
+              const displayName = barber.name || barber.profile?.full_name || 'Barbeiro';
+              return (
+                <label key={barber.id} className="relative cursor-pointer">
+                  <input type="radio" name="barber" className="peer sr-only" />
+                  <Card className="p-4 bg-black/40 border-white/10 hover:border-primary/50 transition-all peer-checked:border-primary peer-checked:bg-primary/5 flex flex-col items-center text-center">
+                    <div className="w-12 h-12 rounded-full bg-secondary flex items-center justify-center mb-3 uppercase font-bold text-lg">
+                      {displayName.charAt(0)}
+                    </div>
+                    <h4 className="font-medium text-sm line-clamp-1">{displayName}</h4>
+                    <p className="text-xs text-primary mt-1">{barber.specialty || 'Geral'}</p>
+                  </Card>
+                </label>
+              );
+            })}
           </div>
         </div>
 

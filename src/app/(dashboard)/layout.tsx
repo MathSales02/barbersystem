@@ -1,4 +1,4 @@
-import { Calendar, LayoutDashboard, LogOut, Scissors, Settings, Users } from "lucide-react";
+import { Calendar, LayoutDashboard, LogOut, Scissors, Settings, User, Users } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/utils/supabase/server";
@@ -51,22 +51,20 @@ export default async function DashboardLayout({
           </Link>
         </div>
         
-        <nav className="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
-          {navItems.map((item, i) => (
-            <Link
-              key={i}
-              href={item.href}
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors ${
-                i === 0 
-                  ? "bg-primary/10 text-primary font-medium" 
-                  : "text-muted-foreground hover:bg-white/5 hover:text-foreground"
-              }`}
-            >
-              <item.icon className="w-5 h-5" />
-              {item.label}
+        <nav className="flex-1 p-4 space-y-2">
+            <Link href="/dashboard" className="flex items-center gap-3 px-4 py-3 rounded-xl bg-primary/10 text-primary font-medium">
+              <Calendar className="w-5 h-5" /> Agendamentos
             </Link>
-          ))}
-        </nav>
+            <Link href="/dashboard/servicos" className="flex items-center gap-3 px-4 py-3 rounded-xl text-muted-foreground hover:bg-white/5 hover:text-foreground transition-colors">
+              <Scissors className="w-5 h-5" /> Serviços
+            </Link>
+            <Link href="/dashboard/equipe" className="flex items-center gap-3 px-4 py-3 rounded-xl text-muted-foreground hover:bg-white/5 hover:text-foreground transition-colors">
+              <User className="w-5 h-5" /> Equipe
+            </Link>
+            <Link href="/settings/billing" className="flex items-center gap-3 px-4 py-3 rounded-xl text-muted-foreground hover:bg-white/5 hover:text-foreground transition-colors">
+              <Settings className="w-5 h-5" /> Configurações
+            </Link>
+          </nav>
 
         <div className="p-4 border-t border-white/5">
           <div className="flex items-center gap-3 px-3 py-3 rounded-xl bg-white/5 border border-white/5 mb-4">
