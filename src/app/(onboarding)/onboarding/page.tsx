@@ -15,6 +15,17 @@ export default async function OnboardingPage(props: { searchParams: Promise<{ er
     redirect("/login");
   }
 
+  // Verifica a role do usuário logado
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", user.id)
+    .single();
+
+  if (!profile || profile.role !== "admin") {
+    redirect("/meus-agendamentos");
+  }
+
   // Check if already has a barbershop
   const { data: shop } = await supabase
     .from('barbershops')

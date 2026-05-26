@@ -5,7 +5,7 @@ import { Scissors } from "lucide-react";
 import Link from "next/link";
 import { login } from "@/app/actions/auth";
 
-export default async function LoginPage(props: { searchParams: Promise<{ message: string }> }) {
+export default async function LoginPage(props: { searchParams: Promise<{ message?: string; redirect?: string }> }) {
   const searchParams = await props.searchParams;
   return (
     <main className="flex min-h-screen w-full relative overflow-hidden">
@@ -34,6 +34,7 @@ export default async function LoginPage(props: { searchParams: Promise<{ message
           )}
 
           <form action={login} className="space-y-4">
+            <input type="hidden" name="redirect" value={searchParams.redirect || ""} />
             <div className="space-y-2">
               <label className="text-sm font-medium text-foreground" htmlFor="email">
                 E-mail
@@ -107,7 +108,10 @@ export default async function LoginPage(props: { searchParams: Promise<{ message
 
           <p className="mt-6 text-center text-sm text-muted-foreground">
             Ainda não tem conta?{" "}
-            <Link href="/register" className="text-primary hover:underline font-medium">
+            <Link 
+              href={`/register${searchParams.redirect ? `?redirect=${encodeURIComponent(searchParams.redirect)}` : ""}`} 
+              className="text-primary hover:underline font-medium"
+            >
               Criar agora
             </Link>
           </p>

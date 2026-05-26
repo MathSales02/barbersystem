@@ -86,8 +86,8 @@ export async function inviteBarber(formData: FormData): Promise<void> {
   ]);
 
   if (error) {
-    console.error(error);
-    throw new Error("Erro ao adicionar barbeiro");
+    console.error("❌ inviteBarber error:", error.message, "| code:", error.code, "| details:", error.details);
+    throw new Error(`Erro ao adicionar barbeiro: ${error.message}`);
   }
 
   revalidatePath("/dashboard/equipe");
