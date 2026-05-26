@@ -22,6 +22,21 @@ export default async function Home() {
     }
   }
 
+  // Buscar barbearias reais para a demonstração interativa
+  const { data: realBarbershops } = await supabase
+    .from("barbershops")
+    .select("name, slug")
+    .order("created_at", { ascending: false })
+    .limit(3);
+
+  const displayBarbershops = realBarbershops && realBarbershops.length > 0
+    ? realBarbershops
+    : [
+        { name: "Donna Mafia", slug: "donna-mafia" },
+        { name: "Barber King", slug: "barber-king" },
+        { name: "The Fade", slug: "the-fade" }
+      ];
+
   return (
     <main className="flex min-h-screen flex-col items-center justify-start relative overflow-hidden">
       {/* Background Effects */}
@@ -29,7 +44,7 @@ export default async function Home() {
       <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-primary/5 blur-[120px] rounded-full pointer-events-none" />
 
       {/* Navbar */}
-      <nav className="w-full max-w-7xl mx-auto px-6 py-6 flex items-center justify-between z-10 absolute top-0">
+      <nav className="w-full max-w-7xl mx-auto px-6 py-6 flex items-center justify-between z-50 absolute top-0 left-0 right-0">
         <Link href="/" className="font-heading font-bold text-2xl tracking-tighter text-gradient">
           BarberSaaS
         </Link>
@@ -171,7 +186,7 @@ export default async function Home() {
             {[
               { icon: Zap, title: "Agendamento Turbo", desc: "Reduza faltas com lembretes automáticos via WhatsApp e e-mail." },
               { icon: Shield, title: "Controle Total", desc: "Painel financeiro integrado com visão de caixa e relatórios precisos." },
-              { icon: Smartphone, title: "App Exclusivo", desc: "Seu cliente agenda em 3 cliques através de uma interface pensada para conversão." }
+              { icon: Smartphone, title: "App Exclusivo", desc: "Seu cliente agenda em 3 clicks através de uma interface pensada para conversão." }
             ].map((feature, i) => (
               <Card key={i} className="p-8 bg-black/20 hover:bg-white/5 transition-colors border-white/5">
                 <feature.icon className="w-10 h-10 text-primary mb-6" />
@@ -229,18 +244,22 @@ export default async function Home() {
                         <span className="text-[9px] text-primary font-bold truncate">Escolha uma Barbearia 💈</span>
                       </div>
                       <div className="space-y-2">
-                        {["Donna Mafia", "Barber King", "The Fade"].map((name, i) => (
-                          <div key={i} className="w-full h-14 bg-white/5 rounded-xl border border-white/10 flex items-center gap-2 px-3">
-                            <div className="w-7 h-7 rounded-lg bg-primary/20 flex-shrink-0 flex items-center justify-center">
-                              <Scissors className="w-3 h-3 text-primary" />
+                        {displayBarbershops.map((shop, i) => (
+                          <Link href={`/${shop.slug}`} key={shop.slug || i} className="block w-full">
+                            <div className="w-full h-14 bg-white/5 rounded-xl border border-white/10 flex items-center gap-2 px-3 hover:bg-white/10 transition-colors cursor-pointer">
+                              <div className="w-7 h-7 rounded-lg bg-primary/20 flex-shrink-0 flex items-center justify-center">
+                                <Scissors className="w-3 h-3 text-primary" />
+                              </div>
+                              <span className="text-[9px] font-bold text-foreground truncate">{shop.name}</span>
                             </div>
-                            <span className="text-[9px] font-bold text-foreground">{name}</span>
-                          </div>
+                          </Link>
                         ))}
                       </div>
-                      <div className="w-full h-10 bg-primary/80 rounded-lg mt-2 shadow-[0_0_15px_rgba(212,175,55,0.3)] flex items-center justify-center">
-                        <span className="text-[9px] font-bold text-black">Agendar Horário →</span>
-                      </div>
+                      <Link href="/barbearias" className="block w-full">
+                        <div className="w-full h-10 bg-primary/80 hover:bg-primary rounded-lg mt-2 shadow-[0_0_15px_rgba(212,175,55,0.3)] flex items-center justify-center transition-colors cursor-pointer">
+                          <span className="text-[9px] font-bold text-black">Agendar Horário →</span>
+                        </div>
+                      </Link>
                     </div>
                  </div>
                </div>
