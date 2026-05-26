@@ -131,7 +131,7 @@ export function MyAppointments({ initialAppointments, userName, userEmail }: MyA
           </div>
           
           <div className="flex items-center gap-3">
-            <Link href="/donna-mafia">
+            <Link href="/barbearias">
               <Button variant="primary" className="shadow-[0_0_15px_rgba(212,175,55,0.15)] flex items-center gap-2">
                 <Plus className="w-4 h-4" />
                 Novo Agendamento
@@ -198,7 +198,7 @@ export function MyAppointments({ initialAppointments, userName, userEmail }: MyA
                     <p className="text-muted-foreground text-sm max-w-sm mx-auto mb-6">
                       Você não tem nenhum horário marcado para os próximos dias. Que tal agendar agora?
                     </p>
-                    <Link href="/donna-mafia">
+                    <Link href="/barbearias">
                       <Button variant="outline" className="border-primary/30 text-primary hover:bg-primary/10">
                         Agendar Horário
                       </Button>
