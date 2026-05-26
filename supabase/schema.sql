@@ -25,6 +25,8 @@ CREATE TABLE barbershops (
   stripe_customer_id TEXT,
   stripe_subscription_id TEXT,
   plan TEXT DEFAULT 'free',
+  google_access_token TEXT,
+  google_refresh_token TEXT,
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
