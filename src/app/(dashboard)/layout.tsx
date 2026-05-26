@@ -1,18 +1,33 @@
 import { Calendar, LayoutDashboard, LogOut, Scissors, Settings, Users } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { createClient } from "@/utils/supabase/server";
+import { redirect } from "next/navigation";
+import { logout } from "@/app/actions/auth";
 
-export default function DashboardLayout({
+export default async function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const supabase = await createClient();
+  
+  const { data: { user }, error } = await supabase.auth.getUser();
+  
+  if (error || !user) {
+    redirect("/login");
+  }
+
   const navItems = [
     { icon: LayoutDashboard, label: "Visão Geral", href: "/dashboard" },
     { icon: Calendar, label: "Agenda", href: "/dashboard/agenda" },
     { icon: Users, label: "Clientes", href: "/dashboard/clientes" },
     { icon: Settings, label: "Configurações", href: "/dashboard/settings" },
   ];
+
+  // Extrair o primeiro nome ou usar o email se não houver nome
+  const userName = user.user_metadata?.full_name?.split(" ")[0] || user.email?.split("@")[0] || "Usuário";
+  const userInitials = userName.charAt(0).toUpperCase();
 
   return (
     <div className="flex h-screen w-full bg-background overflow-hidden">
@@ -44,18 +59,20 @@ export default function DashboardLayout({
 
         <div className="p-4 border-t border-white/5">
           <div className="flex items-center gap-3 px-3 py-3 rounded-xl bg-white/5 border border-white/5 mb-4">
-            <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center font-bold text-primary">
-              M
+            <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center font-bold text-primary uppercase">
+              {userInitials}
             </div>
             <div className="flex flex-col overflow-hidden">
-              <span className="text-sm font-medium truncate">Matheus</span>
-              <span className="text-xs text-muted-foreground truncate">Admin</span>
+              <span className="text-sm font-medium truncate">{userName}</span>
+              <span className="text-xs text-muted-foreground truncate">{user.email}</span>
             </div>
           </div>
-          <Button variant="ghost" className="w-full justify-start text-red-400 hover:text-red-300 hover:bg-red-500/10">
-            <LogOut className="w-5 h-5 mr-3" />
-            Sair da conta
-          </Button>
+          <form action={logout}>
+            <Button type="submit" variant="ghost" className="w-full justify-start text-red-400 hover:text-red-300 hover:bg-red-500/10">
+              <LogOut className="w-5 h-5 mr-3" />
+              Sair da conta
+            </Button>
+          </form>
         </div>
       </aside>
 

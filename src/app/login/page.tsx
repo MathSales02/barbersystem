@@ -3,8 +3,10 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Scissors } from "lucide-react";
 import Link from "next/link";
+import { login } from "@/app/actions/auth";
 
-export default function LoginPage() {
+export default async function LoginPage(props: { searchParams: Promise<{ message: string }> }) {
+  const searchParams = await props.searchParams;
   return (
     <main className="flex min-h-screen w-full relative overflow-hidden">
       {/* Background Decorativo */}
@@ -25,14 +27,22 @@ export default function LoginPage() {
             </p>
           </div>
 
-          <form className="space-y-4">
+          {searchParams?.message && (
+            <div className="mb-4 p-3 bg-red-500/10 border border-red-500/20 rounded-md text-red-500 text-sm text-center">
+              {searchParams.message}
+            </div>
+          )}
+
+          <form action={login} className="space-y-4">
             <div className="space-y-2">
               <label className="text-sm font-medium text-foreground" htmlFor="email">
                 E-mail
               </label>
               <Input
                 id="email"
+                name="email"
                 type="email"
+                required
                 placeholder="seu@email.com"
                 className="bg-black/50 border-white/10 focus-visible:border-primary focus-visible:ring-primary/20"
               />
@@ -49,13 +59,15 @@ export default function LoginPage() {
               </div>
               <Input
                 id="password"
+                name="password"
                 type="password"
+                required
                 placeholder="••••••••"
                 className="bg-black/50 border-white/10 focus-visible:border-primary focus-visible:ring-primary/20"
               />
             </div>
 
-            <Button variant="primary" className="w-full mt-6">
+            <Button type="submit" variant="primary" className="w-full mt-6">
               Entrar
             </Button>
             
