@@ -1,42 +1,10 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { ArrowRight, Calendar, CheckCircle, Clock, LayoutDashboard, LogIn, Scissors, Star, Zap, Shield, Smartphone } from "lucide-react";
+import { ArrowRight, Calendar, CheckCircle, Clock, LogIn, Scissors, Star, Zap, Shield, Smartphone } from "lucide-react";
 import Link from "next/link";
-import { createClient } from "@/utils/supabase/server";
+import { InteractiveDemo } from "@/components/interactive-demo";
 
-export default async function Home() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-
-  // Verificar a role do usuário logado para direcionar ao painel correto
-  let dashboardLink = "/dashboard";
-  if (user) {
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("role")
-      .eq("id", user.id)
-      .single();
-    
-    if (profile?.role !== "admin") {
-      dashboardLink = "/meus-agendamentos";
-    }
-  }
-
-  // Buscar barbearias reais para a demonstração interativa
-  const { data: realBarbershops } = await supabase
-    .from("barbershops")
-    .select("name, slug")
-    .order("created_at", { ascending: false })
-    .limit(3);
-
-  const displayBarbershops = realBarbershops && realBarbershops.length > 0
-    ? realBarbershops
-    : [
-        { name: "Donna Mafia", slug: "donna-mafia" },
-        { name: "Barber King", slug: "barber-king" },
-        { name: "The Fade", slug: "the-fade" }
-      ];
-
+export default function Home() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-start relative overflow-hidden">
       {/* Background Effects */}
@@ -49,26 +17,15 @@ export default async function Home() {
           BarberSaaS
         </Link>
         <div className="flex gap-3">
-          {user ? (
-            <Link href={dashboardLink}>
-              <Button variant="primary" className="flex items-center gap-2">
-                <LayoutDashboard className="w-4 h-4" />
-                Acessar Painel
-              </Button>
-            </Link>
-          ) : (
-            <>
-              <Link href="/login">
-                <Button variant="ghost" className="hidden md:flex items-center gap-2">
-                  <LogIn className="w-4 h-4" />
-                  Entrar
-                </Button>
-              </Link>
-              <Link href="/register">
-                <Button variant="primary">Começar Agora</Button>
-              </Link>
-            </>
-          )}
+          <Link href="/login">
+            <Button variant="ghost" className="flex items-center gap-2">
+              <LogIn className="w-4 h-4" />
+              Entrar
+            </Button>
+          </Link>
+          <Link href="/register">
+            <Button variant="primary">Começar Agora</Button>
+          </Link>
         </div>
       </nav>
 
@@ -91,21 +48,12 @@ export default async function Home() {
           </p>
           
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-12">
-            {user ? (
-              <Link href={dashboardLink}>
-                <Button size="lg" variant="primary" className="w-full sm:w-auto h-14 px-8 text-lg rounded-full shadow-[0_0_30px_rgba(212,175,55,0.3)] hover:shadow-[0_0_40px_rgba(212,175,55,0.4)]">
-                  Acessar meu painel
-                  <ArrowRight className="ml-2 w-5 h-5" />
-                </Button>
-              </Link>
-            ) : (
-              <Link href="/register">
-                <Button size="lg" variant="primary" className="w-full sm:w-auto h-14 px-8 text-lg rounded-full shadow-[0_0_30px_rgba(212,175,55,0.3)] hover:shadow-[0_0_40px_rgba(212,175,55,0.4)]">
-                  Criar minha conta agora
-                  <ArrowRight className="ml-2 w-5 h-5" />
-                </Button>
-              </Link>
-            )}
+            <Link href="/register">
+              <Button size="lg" variant="primary" className="w-full sm:w-auto h-14 px-8 text-lg rounded-full shadow-[0_0_30px_rgba(212,175,55,0.3)] hover:shadow-[0_0_40px_rgba(212,175,55,0.4)]">
+                Criar minha conta agora
+                <ArrowRight className="ml-2 w-5 h-5" />
+              </Button>
+            </Link>
             <Link href="#como-funciona">
               <Button size="lg" variant="glass" className="w-full sm:w-auto h-14 px-8 text-lg rounded-full">
                 Ver demonstração
@@ -233,36 +181,7 @@ export default async function Home() {
               </Link>
             </div>
             <div className="flex-1 w-full flex justify-center">
-               <div className="relative w-full max-w-[320px] aspect-[1/2] flex items-center justify-center">
-                 {/* Decorative Smartphone */}
-                 <div className="relative w-full h-full border-[6px] md:border-[10px] border-secondary rounded-[2.5rem] md:rounded-[3rem] overflow-hidden bg-background shadow-2xl">
-                    <div className="absolute top-0 w-full h-6 bg-secondary flex justify-center rounded-b-2xl z-20">
-                      <div className="w-16 h-3 bg-black rounded-b-xl" />
-                    </div>
-                    <div className="p-4 pt-10 space-y-3">
-                      <div className="w-full h-8 bg-primary/20 rounded-lg border border-primary/20 flex items-center px-3">
-                        <span className="text-[9px] text-primary font-bold truncate">Escolha uma Barbearia 💈</span>
-                      </div>
-                      <div className="space-y-2">
-                        {displayBarbershops.map((shop, i) => (
-                          <Link href={`/${shop.slug}`} key={shop.slug || i} className="block w-full">
-                            <div className="w-full h-14 bg-white/5 rounded-xl border border-white/10 flex items-center gap-2 px-3 hover:bg-white/10 transition-colors cursor-pointer">
-                              <div className="w-7 h-7 rounded-lg bg-primary/20 flex-shrink-0 flex items-center justify-center">
-                                <Scissors className="w-3 h-3 text-primary" />
-                              </div>
-                              <span className="text-[9px] font-bold text-foreground truncate">{shop.name}</span>
-                            </div>
-                          </Link>
-                        ))}
-                      </div>
-                      <Link href="/barbearias" className="block w-full">
-                        <div className="w-full h-10 bg-primary/80 hover:bg-primary rounded-lg mt-2 shadow-[0_0_15px_rgba(212,175,55,0.3)] flex items-center justify-center transition-colors cursor-pointer">
-                          <span className="text-[9px] font-bold text-black">Agendar Horário →</span>
-                        </div>
-                      </Link>
-                    </div>
-                 </div>
-               </div>
+              <InteractiveDemo />
             </div>
           </div>
         </div>
