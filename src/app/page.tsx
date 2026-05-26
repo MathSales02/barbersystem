@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Calendar, CheckCircle, Clock, Scissors, Star, Zap, Shield, Smartphone } from "lucide-react";
+import { ArrowRight, Calendar, CheckCircle, Clock, Scissors, Star, Zap, Shield, Smartphone } from "lucide-react";
+import Link from "next/link";
 
 export default function Home() {
   return (
