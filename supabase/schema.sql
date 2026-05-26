@@ -22,6 +22,9 @@ CREATE TABLE barbershops (
   name TEXT NOT NULL,
   slug TEXT UNIQUE NOT NULL,
   address TEXT,
+  stripe_customer_id TEXT,
+  stripe_subscription_id TEXT,
+  plan TEXT DEFAULT 'free',
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
