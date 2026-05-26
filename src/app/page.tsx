@@ -226,9 +226,9 @@ export default function Home() {
                 <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-primary" /> Multi-unidades</li>
                 <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-primary" /> Suporte prioritário 24/7</li>
               </ul>
-              <Button asChild variant="outline" className="w-full">
-                <a href="/register">Falar com Consultor</a>
-              </Button>
+              <Link href="/register" className="w-full">
+                <Button variant="outline" className="w-full">Falar com Consultor</Button>
+              </Link>
             </Card>
           </div>
         </div>
