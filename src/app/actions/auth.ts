@@ -22,7 +22,7 @@ export async function login(formData: FormData) {
   redirect("/dashboard");
 }
 
-export async function signup(formData: FormData) {
+export async function signup(formData: FormData): Promise<void> {
   const supabase = await createClient();
 
   const data = {
@@ -38,7 +38,8 @@ export async function signup(formData: FormData) {
   const { error } = await supabase.auth.signUp(data);
 
   if (error) {
-    redirect("/register?message=Erro ao criar conta");
+    console.error("❌ SIGNUP ERROR:", JSON.stringify(error, null, 2));
+    redirect(`/register?message=${encodeURIComponent(error.message)}`);
   }
 
   revalidatePath("/", "layout");

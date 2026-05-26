@@ -53,7 +53,10 @@ export default async function DashboardLayout({
         
         <nav className="flex-1 p-4 space-y-2">
             <Link href="/dashboard" className="flex items-center gap-3 px-4 py-3 rounded-xl bg-primary/10 text-primary font-medium">
-              <Calendar className="w-5 h-5" /> Agendamentos
+              <LayoutDashboard className="w-5 h-5" /> Visão Geral
+            </Link>
+            <Link href="/dashboard/agenda" className="flex items-center gap-3 px-4 py-3 rounded-xl text-muted-foreground hover:bg-white/5 hover:text-foreground transition-colors">
+              <Calendar className="w-5 h-5" /> Agenda
             </Link>
             <Link href="/dashboard/servicos" className="flex items-center gap-3 px-4 py-3 rounded-xl text-muted-foreground hover:bg-white/5 hover:text-foreground transition-colors">
               <Scissors className="w-5 h-5" /> Serviços
@@ -63,10 +66,10 @@ export default async function DashboardLayout({
             </Link>
             <div className="pt-4 mt-4 border-t border-white/5">
               <p className="px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Configurações</p>
-              <Link href="/settings/integrations" className="flex items-center gap-3 px-4 py-3 rounded-xl text-muted-foreground hover:bg-white/5 hover:text-foreground transition-colors">
+              <Link href="/dashboard/settings/integrations" className="flex items-center gap-3 px-4 py-3 rounded-xl text-muted-foreground hover:bg-white/5 hover:text-foreground transition-colors">
                 <Settings className="w-5 h-5" /> Integrações
               </Link>
-              <Link href="/settings/billing" className="flex items-center gap-3 px-4 py-3 rounded-xl text-muted-foreground hover:bg-white/5 hover:text-foreground transition-colors">
+              <Link href="/dashboard/settings/billing" className="flex items-center gap-3 px-4 py-3 rounded-xl text-muted-foreground hover:bg-white/5 hover:text-foreground transition-colors">
                 <Settings className="w-5 h-5" /> Faturamento
               </Link>
             </div>
