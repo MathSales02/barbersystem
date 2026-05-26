@@ -1,23 +1,59 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { ArrowRight, Calendar, CheckCircle, Clock, Scissors, Star, Zap, Shield, Smartphone } from "lucide-react";
+import { ArrowRight, Calendar, CheckCircle, Clock, LayoutDashboard, LogIn, Scissors, Star, Zap, Shield, Smartphone } from "lucide-react";
 import Link from "next/link";
+import { createClient } from "@/utils/supabase/server";
 
-export default function Home() {
+export default async function Home() {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  // Verificar a role do usuário logado para direcionar ao painel correto
+  let dashboardLink = "/dashboard";
+  if (user) {
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", user.id)
+      .single();
+    
+    if (profile?.role !== "admin") {
+      dashboardLink = "/meus-agendamentos";
+    }
+  }
+
   return (
     <main className="flex min-h-screen flex-col items-center justify-start relative overflow-hidden">
       {/* Background Effects */}
       <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/10 blur-[120px] rounded-full pointer-events-none" />
       <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-primary/5 blur-[120px] rounded-full pointer-events-none" />
 
-      {/* Navbar (simulated) */}
+      {/* Navbar */}
       <nav className="w-full max-w-7xl mx-auto px-6 py-6 flex items-center justify-between z-10 absolute top-0">
-        <div className="font-heading font-bold text-2xl tracking-tighter text-gradient">
+        <Link href="/" className="font-heading font-bold text-2xl tracking-tighter text-gradient">
           BarberSaaS
-        </div>
-        <div className="flex gap-4">
-          <Button variant="ghost" className="hidden md:flex">Entrar</Button>
-          <Button variant="primary">Começar Agora</Button>
+        </Link>
+        <div className="flex gap-3">
+          {user ? (
+            <Link href={dashboardLink}>
+              <Button variant="primary" className="flex items-center gap-2">
+                <LayoutDashboard className="w-4 h-4" />
+                Acessar Painel
+              </Button>
+            </Link>
+          ) : (
+            <>
+              <Link href="/login">
+                <Button variant="ghost" className="hidden md:flex items-center gap-2">
+                  <LogIn className="w-4 h-4" />
+                  Entrar
+                </Button>
+              </Link>
+              <Link href="/register">
+                <Button variant="primary">Começar Agora</Button>
+              </Link>
+            </>
+          )}
         </div>
       </nav>
 
@@ -40,12 +76,21 @@ export default function Home() {
           </p>
           
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-12">
-            <Link href="/register">
-              <Button size="lg" variant="primary" className="w-full sm:w-auto h-14 px-8 text-lg rounded-full shadow-[0_0_30px_rgba(212,175,55,0.3)] hover:shadow-[0_0_40px_rgba(212,175,55,0.4)]">
-                Criar minha conta agora
-                <ArrowRight className="ml-2 w-5 h-5" />
-              </Button>
-            </Link>
+            {user ? (
+              <Link href={dashboardLink}>
+                <Button size="lg" variant="primary" className="w-full sm:w-auto h-14 px-8 text-lg rounded-full shadow-[0_0_30px_rgba(212,175,55,0.3)] hover:shadow-[0_0_40px_rgba(212,175,55,0.4)]">
+                  Acessar meu painel
+                  <ArrowRight className="ml-2 w-5 h-5" />
+                </Button>
+              </Link>
+            ) : (
+              <Link href="/register">
+                <Button size="lg" variant="primary" className="w-full sm:w-auto h-14 px-8 text-lg rounded-full shadow-[0_0_30px_rgba(212,175,55,0.3)] hover:shadow-[0_0_40px_rgba(212,175,55,0.4)]">
+                  Criar minha conta agora
+                  <ArrowRight className="ml-2 w-5 h-5" />
+                </Button>
+              </Link>
+            )}
             <Link href="#como-funciona">
               <Button size="lg" variant="glass" className="w-full sm:w-auto h-14 px-8 text-lg rounded-full">
                 Ver demonstração
@@ -71,12 +116,13 @@ export default function Home() {
               <div className="w-3 h-3 rounded-full bg-red-500/80" />
               <div className="w-3 h-3 rounded-full bg-yellow-500/80" />
               <div className="w-3 h-3 rounded-full bg-green-500/80" />
+              <span className="ml-3 text-xs text-muted-foreground">barbersaas.com/donna-mafia</span>
             </div>
             <div className="p-8 flex flex-col gap-6">
               <div className="flex justify-between items-center">
                 <div className="flex flex-col">
-                  <h3 className="font-heading text-2xl font-bold">Hoje, 25 Mai</h3>
-                  <p className="text-muted-foreground">3 agendamentos pendentes</p>
+                  <h3 className="font-heading text-2xl font-bold">Agenda do Dia</h3>
+                  <p className="text-muted-foreground">3 agendamentos confirmados</p>
                 </div>
                 <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center">
                   <Scissors className="w-6 h-6 text-primary" />
@@ -84,19 +130,23 @@ export default function Home() {
               </div>
               
               <div className="flex flex-col gap-3">
-                {[1, 2, 3].map((i) => (
+                {[
+                  { nome: "João Silva", servico: "Corte Degradê", hora: "10:00" },
+                  { nome: "Pedro Costa", servico: "Barba Completa", hora: "11:30" },
+                  { nome: "Carlos Lima", servico: "Corte + Barba", hora: "13:00" },
+                ].map((item, i) => (
                   <div key={i} className="flex items-center justify-between p-4 rounded-lg bg-white/5 border border-white/5 hover:bg-white/10 transition-colors cursor-pointer">
                     <div className="flex items-center gap-4">
-                      <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center text-sm font-bold">
-                        C{i}
+                      <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center text-sm font-bold text-primary">
+                        {item.nome.charAt(0)}
                       </div>
                       <div className="flex flex-col">
-                        <span className="font-medium">Corte Degradê</span>
-                        <span className="text-xs text-muted-foreground">Cliente VIP</span>
+                        <span className="font-medium text-sm">{item.nome}</span>
+                        <span className="text-xs text-muted-foreground">{item.servico}</span>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2 text-primary font-medium">
-                      <Clock className="w-4 h-4" /> 1{i}:00
+                    <div className="flex items-center gap-2 text-primary font-medium text-sm">
+                      <Clock className="w-4 h-4" /> {item.hora}
                     </div>
                   </div>
                 ))}
@@ -133,8 +183,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Como Funciona */}
-      <section className="w-full py-24 relative z-10">
+      {/* Como Funciona — ÂNCORA #como-funciona */}
+      <section id="como-funciona" className="w-full py-24 relative z-10 scroll-mt-24">
         <div className="max-w-7xl mx-auto px-6">
           <div className="flex flex-col lg:flex-row items-center gap-16">
             <div className="flex-1 space-y-12">
@@ -144,9 +194,9 @@ export default function Home() {
               </h2>
               <div className="space-y-8">
                 {[
-                  { step: 1, title: "Escolha o Barbeiro", desc: "O cliente seleciona o profissional favorito com base em avaliações e portfólio." },
-                  { step: 2, title: "Serviço e Horário", desc: "Acesso em tempo real à agenda do profissional, sem conflitos ou duplos agendamentos." },
-                  { step: 3, title: "Confirmação Instantânea", desc: "Agendamento concluído e garantido com confirmação enviada direto para o celular." }
+                  { step: 1, title: "Escolha a Barbearia", desc: "O cliente acessa a plataforma, navega entre as barbearias parceiras e seleciona a de sua preferência." },
+                  { step: 2, title: "Serviço, Barbeiro e Horário", desc: "Acesso em tempo real à agenda do profissional, sem conflitos ou duplos agendamentos. Em 3 cliques." },
+                  { step: 3, title: "Confirmação Instantânea", desc: "Agendamento concluído e garantido com confirmação enviada direto para o celular do cliente." }
                 ].map((s, i) => (
                   <div key={i} className="flex gap-6">
                     <div className="flex-shrink-0 w-12 h-12 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center font-heading font-bold text-xl text-primary">
@@ -159,6 +209,13 @@ export default function Home() {
                   </div>
                 ))}
               </div>
+              <Link href="/barbearias">
+                <Button variant="outline" className="border-primary/30 text-primary hover:bg-primary/10 flex items-center gap-2">
+                  <Calendar className="w-4 h-4" />
+                  Ver Barbearias Disponíveis
+                  <ArrowRight className="w-4 h-4" />
+                </Button>
+              </Link>
             </div>
             <div className="flex-1 w-full flex justify-center">
                <div className="relative w-full max-w-[320px] aspect-[1/2] flex items-center justify-center">
@@ -167,11 +224,23 @@ export default function Home() {
                     <div className="absolute top-0 w-full h-6 bg-secondary flex justify-center rounded-b-2xl z-20">
                       <div className="w-16 h-3 bg-black rounded-b-xl" />
                     </div>
-                    <div className="p-4 pt-10 space-y-4">
-                      <div className="w-full h-32 bg-gradient-to-br from-primary/30 to-primary/5 rounded-xl border border-primary/20" />
-                      <div className="w-full h-12 bg-white/5 rounded-lg border border-white/5" />
-                      <div className="w-full h-12 bg-white/5 rounded-lg border border-white/5" />
-                      <div className="w-full h-12 bg-primary/80 rounded-lg mt-8 shadow-[0_0_15px_rgba(212,175,55,0.3)]" />
+                    <div className="p-4 pt-10 space-y-3">
+                      <div className="w-full h-8 bg-primary/20 rounded-lg border border-primary/20 flex items-center px-3">
+                        <span className="text-[9px] text-primary font-bold truncate">Escolha uma Barbearia 💈</span>
+                      </div>
+                      <div className="space-y-2">
+                        {["Donna Mafia", "Barber King", "The Fade"].map((name, i) => (
+                          <div key={i} className="w-full h-14 bg-white/5 rounded-xl border border-white/10 flex items-center gap-2 px-3">
+                            <div className="w-7 h-7 rounded-lg bg-primary/20 flex-shrink-0 flex items-center justify-center">
+                              <Scissors className="w-3 h-3 text-primary" />
+                            </div>
+                            <span className="text-[9px] font-bold text-foreground">{name}</span>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="w-full h-10 bg-primary/80 rounded-lg mt-2 shadow-[0_0_15px_rgba(212,175,55,0.3)] flex items-center justify-center">
+                        <span className="text-[9px] font-bold text-black">Agendar Horário →</span>
+                      </div>
                     </div>
                  </div>
                </div>
@@ -197,7 +266,9 @@ export default function Home() {
                 <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-primary" /> Agendamentos ilimitados</li>
                 <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-primary" /> Lembretes básicos</li>
               </ul>
-              <Button variant="outline" className="w-full">Começar Trial</Button>
+              <Link href="/register" className="w-full">
+                <Button variant="outline" className="w-full">Começar Trial</Button>
+              </Link>
             </Card>
 
             {/* Pro - Destaque */}
@@ -213,7 +284,9 @@ export default function Home() {
                 <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-primary" /> Lembretes WhatsApp</li>
                 <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-primary" /> Página personalizada</li>
               </ul>
-              <Button variant="primary" className="w-full">Assinar Pro</Button>
+              <Link href="/register" className="w-full">
+                <Button variant="primary" className="w-full">Assinar Pro</Button>
+              </Link>
             </Card>
 
             {/* Elite */}
@@ -237,7 +310,12 @@ export default function Home() {
       {/* Footer */}
       <footer className="w-full border-t border-white/10 bg-background py-12 relative z-10">
         <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6">
-          <div className="font-heading font-bold text-xl text-gradient">BarberSaaS</div>
+          <Link href="/" className="font-heading font-bold text-xl text-gradient">BarberSaaS</Link>
+          <div className="flex items-center gap-6 text-sm">
+            <Link href="/barbearias" className="text-muted-foreground hover:text-foreground transition-colors">Agendar</Link>
+            <Link href="/login" className="text-muted-foreground hover:text-foreground transition-colors">Entrar</Link>
+            <Link href="/register" className="text-muted-foreground hover:text-foreground transition-colors">Cadastrar</Link>
+          </div>
           <div className="text-muted-foreground text-sm">
             © {new Date().getFullYear()} BarberSaaS. Todos os direitos reservados.
           </div>
