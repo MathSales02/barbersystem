@@ -1,0 +1,81 @@
+import { Calendar, LayoutDashboard, LogOut, Scissors, Settings, Users } from "lucide-react";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+
+export default function DashboardLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const navItems = [
+    { icon: LayoutDashboard, label: "Visão Geral", href: "/dashboard" },
+    { icon: Calendar, label: "Agenda", href: "/dashboard/agenda" },
+    { icon: Users, label: "Clientes", href: "/dashboard/clientes" },
+    { icon: Settings, label: "Configurações", href: "/dashboard/settings" },
+  ];
+
+  return (
+    <div className="flex h-screen w-full bg-background overflow-hidden">
+      {/* Sidebar */}
+      <aside className="w-64 border-r border-white/5 bg-card/30 flex flex-col backdrop-blur-xl">
+        <div className="h-16 flex items-center px-6 border-b border-white/5">
+          <Link href="/" className="flex items-center gap-2 text-primary">
+            <Scissors className="w-5 h-5" />
+            <span className="font-heading font-bold text-lg text-foreground">BarberSaaS</span>
+          </Link>
+        </div>
+        
+        <nav className="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
+          {navItems.map((item, i) => (
+            <Link
+              key={i}
+              href={item.href}
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors ${
+                i === 0 
+                  ? "bg-primary/10 text-primary font-medium" 
+                  : "text-muted-foreground hover:bg-white/5 hover:text-foreground"
+              }`}
+            >
+              <item.icon className="w-5 h-5" />
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="p-4 border-t border-white/5">
+          <div className="flex items-center gap-3 px-3 py-3 rounded-xl bg-white/5 border border-white/5 mb-4">
+            <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center font-bold text-primary">
+              M
+            </div>
+            <div className="flex flex-col overflow-hidden">
+              <span className="text-sm font-medium truncate">Matheus</span>
+              <span className="text-xs text-muted-foreground truncate">Admin</span>
+            </div>
+          </div>
+          <Button variant="ghost" className="w-full justify-start text-red-400 hover:text-red-300 hover:bg-red-500/10">
+            <LogOut className="w-5 h-5 mr-3" />
+            Sair da conta
+          </Button>
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <main className="flex-1 flex flex-col h-full relative">
+        <header className="h-16 border-b border-white/5 bg-background/50 backdrop-blur-md flex items-center justify-between px-8 z-10">
+          <h2 className="font-heading font-bold text-xl">Visão Geral</h2>
+          <div className="flex items-center gap-4">
+            <div className="px-3 py-1.5 rounded-full bg-primary/10 text-primary text-sm font-medium border border-primary/20">
+              Plano Pro
+            </div>
+          </div>
+        </header>
+        
+        <div className="flex-1 overflow-y-auto p-8 relative z-0">
+          {/* Background Decorativo sutil no conteúdo */}
+          <div className="absolute top-[-10%] right-[-5%] w-[30%] h-[30%] bg-primary/5 blur-[100px] rounded-full pointer-events-none" />
+          {children}
+        </div>
+      </main>
+    </div>
+  );
+}
