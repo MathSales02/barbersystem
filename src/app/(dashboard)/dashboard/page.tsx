@@ -1,20 +1,55 @@
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Clock, TrendingUp, Users, DollarSign, ArrowUpRight } from "lucide-react";
+import { createClient } from "@/utils/supabase/server";
 
-export default function DashboardPage() {
+export default async function DashboardPage() {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  // Buscar a barbearia do usuário logado
+  const { data: shop } = await supabase
+    .from('barbershops')
+    .select('id')
+    .eq('owner_id', user?.id)
+    .single();
+
+  // Buscar próximos agendamentos reais
+  let upcomingAppointments: any[] = [];
+  let totalAppointments = 0;
+  
+  if (shop) {
+    const { data: appointments } = await supabase
+      .from('appointments')
+      .select(`
+        id,
+        start_time,
+        status,
+        service:services(name),
+        barber:barbers(profile:profiles(full_name)),
+        client:profiles!client_id(full_name)
+      `)
+      .eq('barbershop_id', shop.id)
+      .gte('start_time', new Date().toISOString())
+      .order('start_time', { ascending: true })
+      .limit(5);
+
+    if (appointments) upcomingAppointments = appointments;
+
+    const { count } = await supabase
+      .from('appointments')
+      .select('*', { count: 'exact', head: true })
+      .eq('barbershop_id', shop.id);
+      
+    totalAppointments = count || 0;
+  }
+
+  // Métricas temporárias (serão calculadas dinamicamente com base nos agendamentos reais futuramente)
   const metrics = [
-    { title: "Faturamento", value: "R$ 12.450", change: "+15%", icon: DollarSign },
-    { title: "Agendamentos", value: "145", change: "+8%", icon: Clock },
-    { title: "Novos Clientes", value: "32", change: "+12%", icon: Users },
-    { title: "Taxa de Retenção", value: "85%", change: "+2%", icon: TrendingUp },
-  ];
-
-  const upcomingAppointments = [
-    { client: "Lucas Silva", service: "Corte + Barba", time: "14:00", status: "Confirmado", barber: "Marcos" },
-    { client: "João Pedro", service: "Corte Degradê", time: "14:45", status: "Confirmado", barber: "Rafael" },
-    { client: "André Souza", service: "Pigmentação", time: "15:30", status: "Pendente", barber: "Marcos" },
-    { client: "Felipe Costa", service: "Corte Infantil", time: "16:00", status: "Confirmado", barber: "Rafael" },
+    { title: "Faturamento", value: "R$ 0,00", change: "0%", icon: DollarSign },
+    { title: "Agendamentos", value: totalAppointments.toString(), change: "0%", icon: Clock },
+    { title: "Novos Clientes", value: "0", change: "0%", icon: Users },
+    { title: "Taxa de Retenção", value: "0%", change: "0%", icon: TrendingUp },
   ];
 
   return (
@@ -46,28 +81,42 @@ export default function DashboardPage() {
           </div>
           
           <div className="space-y-4">
-            {upcomingAppointments.map((app, i) => (
-              <div key={i} className="flex items-center justify-between p-4 rounded-xl bg-black/40 border border-white/5 hover:border-white/10 transition-colors">
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-secondary flex flex-col items-center justify-center">
-                    <span className="text-xs text-muted-foreground">Hoje</span>
-                    <span className="font-bold text-primary">{app.time}</span>
-                  </div>
-                  <div>
-                    <h4 className="font-medium text-foreground">{app.client}</h4>
-                    <p className="text-sm text-muted-foreground">{app.service} com {app.barber}</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                    app.status === 'Confirmado' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-yellow-500/10 text-yellow-400 border border-yellow-500/20'
-                  }`}>
-                    {app.status}
-                  </span>
-                  <Button variant="outline" size="sm" className="h-8 border-white/10">Detalhes</Button>
-                </div>
+            {upcomingAppointments.length === 0 ? (
+              <div className="text-center py-8 text-muted-foreground">
+                <Clock className="w-12 h-12 mx-auto mb-3 opacity-20" />
+                <p>Nenhum agendamento futuro encontrado.</p>
               </div>
-            ))}
+            ) : (
+              upcomingAppointments.map((app, i) => {
+                const date = new Date(app.start_time);
+                const timeStr = date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                
+                return (
+                  <div key={i} className="flex items-center justify-between p-4 rounded-xl bg-black/40 border border-white/5 hover:border-white/10 transition-colors">
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 rounded-xl bg-secondary flex flex-col items-center justify-center">
+                        <span className="text-xs text-muted-foreground">Hoje</span>
+                        <span className="font-bold text-primary">{timeStr}</span>
+                      </div>
+                      <div>
+                        <h4 className="font-medium text-foreground">{app.client?.full_name || 'Cliente'}</h4>
+                        <p className="text-sm text-muted-foreground">{app.service?.name || 'Serviço'} com {app.barber?.profile?.full_name || 'Barbeiro'}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <span className={`px-3 py-1 rounded-full text-xs font-medium uppercase tracking-wider ${
+                        app.status === 'confirmado' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 
+                        app.status === 'cancelado' ? 'bg-red-500/10 text-red-400 border border-red-500/20' :
+                        'bg-yellow-500/10 text-yellow-400 border border-yellow-500/20'
+                      }`}>
+                        {app.status}
+                      </span>
+                      <Button variant="outline" size="sm" className="h-8 border-white/10">Detalhes</Button>
+                    </div>
+                  </div>
+                );
+              })
+            )}
           </div>
         </Card>
 
@@ -87,9 +136,9 @@ export default function DashboardPage() {
           </div>
 
           <h3 className="text-lg font-bold font-heading mt-10 mb-4">Desempenho Semanal</h3>
-          <div className="h-40 w-full flex items-end justify-between gap-2 pb-2">
-            {/* Gráfico de barras simulado */}
-            {[40, 70, 45, 90, 65, 80, 50].map((height, i) => (
+          <div className="h-40 w-full flex items-end justify-between gap-2 pb-2 opacity-50 grayscale hover:grayscale-0 transition-all">
+            {/* Gráfico de barras temporário */}
+            {[0, 0, 0, 0, 0, 0, 0].map((height, i) => (
               <div key={i} className="w-full bg-white/5 rounded-t-sm relative group cursor-pointer hover:bg-white/10 transition-colors" style={{ height: '100%' }}>
                 <div 
                   className="absolute bottom-0 w-full bg-primary/80 rounded-t-sm group-hover:bg-primary transition-colors"
