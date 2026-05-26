@@ -38,13 +38,18 @@ export default function Home() {
             Eleve a experiência dos seus clientes com um sistema de agendamento sofisticado, rápido e exclusivo. Diga adeus aos apps genéricos.
           </p>
           
-          <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
-            <Button variant="primary" size="lg" className="w-full sm:w-auto">
-              Testar Gratuitamente
-            </Button>
-            <Button variant="glass" size="lg" className="w-full sm:w-auto">
-              Ver Demonstração
-            </Button>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-12">
+            <Link href="/register">
+              <Button size="lg" variant="primary" className="w-full sm:w-auto h-14 px-8 text-lg rounded-full shadow-[0_0_30px_rgba(212,175,55,0.3)] hover:shadow-[0_0_40px_rgba(212,175,55,0.4)]">
+                Criar minha conta agora
+                <ArrowRight className="ml-2 w-5 h-5" />
+              </Button>
+            </Link>
+            <Link href="#como-funciona">
+              <Button size="lg" variant="glass" className="w-full sm:w-auto h-14 px-8 text-lg rounded-full">
+                Ver demonstração
+              </Button>
+            </Link>
           </div>
           
           <div className="flex items-center gap-6 text-sm text-muted-foreground mt-4">
@@ -220,7 +225,9 @@ export default function Home() {
                 <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-primary" /> Multi-unidades</li>
                 <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-primary" /> Suporte prioritário 24/7</li>
               </ul>
-              <Button variant="outline" className="w-full">Falar com Consultor</Button>
+              <Button asChild variant="outline" className="w-full">
+                <a href="/register">Falar com Consultor</a>
+              </Button>
             </Card>
           </div>
         </div>

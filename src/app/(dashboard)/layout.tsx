@@ -18,6 +18,17 @@ export default async function DashboardLayout({
     redirect("/login");
   }
 
+  // Verifica se o usuário tem uma barbearia cadastrada
+  const { data: shop } = await supabase
+    .from("barbershops")
+    .select("id")
+    .eq("owner_id", user.id)
+    .single();
+
+  if (!shop) {
+    redirect("/onboarding");
+  }
+
   const navItems = [
     { icon: LayoutDashboard, label: "Visão Geral", href: "/dashboard" },
     { icon: Calendar, label: "Agenda", href: "/dashboard/agenda" },
