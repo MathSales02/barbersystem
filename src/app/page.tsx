@@ -1,65 +1,240 @@
-import Image from "next/image";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Calendar, CheckCircle, Clock, Scissors, Star, Zap, Shield, Smartphone } from "lucide-react";
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <main className="flex min-h-screen flex-col items-center justify-start relative overflow-hidden">
+      {/* Background Effects */}
+      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/10 blur-[120px] rounded-full pointer-events-none" />
+      <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-primary/5 blur-[120px] rounded-full pointer-events-none" />
+
+      {/* Navbar (simulated) */}
+      <nav className="w-full max-w-7xl mx-auto px-6 py-6 flex items-center justify-between z-10 absolute top-0">
+        <div className="font-heading font-bold text-2xl tracking-tighter text-gradient">
+          BarberSaaS
+        </div>
+        <div className="flex gap-4">
+          <Button variant="ghost" className="hidden md:flex">Entrar</Button>
+          <Button variant="primary">Começar Agora</Button>
+        </div>
+      </nav>
+
+      {/* Hero Section */}
+      <section className="w-full max-w-7xl mx-auto px-6 pt-32 pb-24 flex flex-col lg:flex-row items-center gap-12 z-10">
+        <div className="flex-1 flex flex-col items-start gap-8">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full glass border-primary/30 text-primary text-sm font-medium">
+            <Star className="w-4 h-4" />
+            O padrão ouro em gestão de barbearias
+          </div>
+          
+          <h1 className="text-5xl md:text-7xl font-bold font-heading leading-[1.1] tracking-tight">
+            Agendamentos <br />
+            <span className="text-gradient">Premium</span> <br />
+            para sua barbearia.
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          
+          <p className="text-lg text-muted-foreground max-w-xl">
+            Eleve a experiência dos seus clientes com um sistema de agendamento sofisticado, rápido e exclusivo. Diga adeus aos apps genéricos.
           </p>
+          
+          <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
+            <Button variant="primary" size="lg" className="w-full sm:w-auto">
+              Testar Gratuitamente
+            </Button>
+            <Button variant="glass" size="lg" className="w-full sm:w-auto">
+              Ver Demonstração
+            </Button>
+          </div>
+          
+          <div className="flex items-center gap-6 text-sm text-muted-foreground mt-4">
+            <div className="flex items-center gap-2">
+              <CheckCircle className="w-4 h-4 text-primary" /> Setup em 5 min
+            </div>
+            <div className="flex items-center gap-2">
+              <CheckCircle className="w-4 h-4 text-primary" /> Cancele quando quiser
+            </div>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        {/* Hero Mockup */}
+        <div className="flex-1 w-full relative mt-12 lg:mt-0">
+          <div className="absolute inset-0 bg-gradient-to-tr from-primary/10 to-transparent rounded-2xl blur-3xl" />
+          <Card className="relative w-full aspect-[4/3] p-0 overflow-hidden border-white/10 shadow-2xl bg-black/40 backdrop-blur-2xl">
+            <div className="w-full h-12 bg-white/5 border-b border-white/10 flex items-center px-4 gap-2">
+              <div className="w-3 h-3 rounded-full bg-red-500/80" />
+              <div className="w-3 h-3 rounded-full bg-yellow-500/80" />
+              <div className="w-3 h-3 rounded-full bg-green-500/80" />
+            </div>
+            <div className="p-8 flex flex-col gap-6">
+              <div className="flex justify-between items-center">
+                <div className="flex flex-col">
+                  <h3 className="font-heading text-2xl font-bold">Hoje, 25 Mai</h3>
+                  <p className="text-muted-foreground">3 agendamentos pendentes</p>
+                </div>
+                <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center">
+                  <Scissors className="w-6 h-6 text-primary" />
+                </div>
+              </div>
+              
+              <div className="flex flex-col gap-3">
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className="flex items-center justify-between p-4 rounded-lg bg-white/5 border border-white/5 hover:bg-white/10 transition-colors cursor-pointer">
+                    <div className="flex items-center gap-4">
+                      <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center text-sm font-bold">
+                        C{i}
+                      </div>
+                      <div className="flex flex-col">
+                        <span className="font-medium">Corte Degradê</span>
+                        <span className="text-xs text-muted-foreground">Cliente VIP</span>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 text-primary font-medium">
+                      <Clock className="w-4 h-4" /> 1{i}:00
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </Card>
         </div>
-      </main>
-    </div>
+      </section>
+
+      {/* Features / Benefícios */}
+      <section className="w-full py-24 relative z-10 bg-secondary/30 border-y border-white/5">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="text-center mb-16">
+            <h2 className="text-3xl md:text-5xl font-bold font-heading mb-4">
+              Tudo que sua barbearia precisa
+            </h2>
+            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+              Substitua dezenas de ferramentas genéricas por um ecossistema desenvolvido especificamente para o mercado da beleza.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {[
+              { icon: Zap, title: "Agendamento Turbo", desc: "Reduza faltas com lembretes automáticos via WhatsApp e e-mail." },
+              { icon: Shield, title: "Controle Total", desc: "Painel financeiro integrado com visão de caixa e relatórios precisos." },
+              { icon: Smartphone, title: "App Exclusivo", desc: "Seu cliente agenda em 3 cliques através de uma interface pensada para conversão." }
+            ].map((feature, i) => (
+              <Card key={i} className="p-8 bg-black/20 hover:bg-white/5 transition-colors border-white/5">
+                <feature.icon className="w-10 h-10 text-primary mb-6" />
+                <h3 className="text-xl font-bold font-heading mb-3">{feature.title}</h3>
+                <p className="text-muted-foreground">{feature.desc}</p>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Como Funciona */}
+      <section className="w-full py-24 relative z-10">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="flex flex-col lg:flex-row items-center gap-16">
+            <div className="flex-1 space-y-12">
+              <h2 className="text-3xl md:text-5xl font-bold font-heading">
+                A experiência perfeita, <br/>
+                <span className="text-gradient">do início ao fim.</span>
+              </h2>
+              <div className="space-y-8">
+                {[
+                  { step: 1, title: "Escolha o Barbeiro", desc: "O cliente seleciona o profissional favorito com base em avaliações e portfólio." },
+                  { step: 2, title: "Serviço e Horário", desc: "Acesso em tempo real à agenda do profissional, sem conflitos ou duplos agendamentos." },
+                  { step: 3, title: "Confirmação Instantânea", desc: "Agendamento concluído e garantido com confirmação enviada direto para o celular." }
+                ].map((s, i) => (
+                  <div key={i} className="flex gap-6">
+                    <div className="flex-shrink-0 w-12 h-12 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center font-heading font-bold text-xl text-primary">
+                      {s.step}
+                    </div>
+                    <div>
+                      <h4 className="text-xl font-bold font-heading mb-2">{s.title}</h4>
+                      <p className="text-muted-foreground">{s.desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="flex-1 w-full flex justify-center">
+               <div className="relative w-full max-w-[320px] aspect-[1/2] flex items-center justify-center">
+                 {/* Decorative Smartphone */}
+                 <div className="relative w-full h-full border-[6px] md:border-[10px] border-secondary rounded-[2.5rem] md:rounded-[3rem] overflow-hidden bg-background shadow-2xl">
+                    <div className="absolute top-0 w-full h-6 bg-secondary flex justify-center rounded-b-2xl z-20">
+                      <div className="w-16 h-3 bg-black rounded-b-xl" />
+                    </div>
+                    <div className="p-4 pt-10 space-y-4">
+                      <div className="w-full h-32 bg-gradient-to-br from-primary/30 to-primary/5 rounded-xl border border-primary/20" />
+                      <div className="w-full h-12 bg-white/5 rounded-lg border border-white/5" />
+                      <div className="w-full h-12 bg-white/5 rounded-lg border border-white/5" />
+                      <div className="w-full h-12 bg-primary/80 rounded-lg mt-8 shadow-[0_0_15px_rgba(212,175,55,0.3)]" />
+                    </div>
+                 </div>
+               </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Pricing / Planos */}
+      <section className="w-full py-24 relative z-10 bg-secondary/30 border-t border-white/5">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="text-center mb-16">
+            <h2 className="text-3xl md:text-5xl font-bold font-heading mb-4">Planos que crescem com você</h2>
+            <p className="text-muted-foreground text-lg">Sem taxas escondidas. Cancele a qualquer momento.</p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+            {/* Starter */}
+            <Card className="p-8 bg-black/40 border-white/5 flex flex-col">
+              <h3 className="text-2xl font-bold font-heading mb-2">Starter</h3>
+              <div className="text-4xl font-bold mb-6">R$ 49<span className="text-lg text-muted-foreground font-normal">/mês</span></div>
+              <ul className="space-y-4 mb-8 flex-1 text-muted-foreground">
+                <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-primary" /> Até 2 barbeiros</li>
+                <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-primary" /> Agendamentos ilimitados</li>
+                <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-primary" /> Lembretes básicos</li>
+              </ul>
+              <Button variant="outline" className="w-full">Começar Trial</Button>
+            </Card>
+
+            {/* Pro - Destaque */}
+            <Card className="p-8 bg-black/60 border-primary/50 relative transform md:-translate-y-4 shadow-[0_0_40px_rgba(212,175,55,0.15)] flex flex-col z-10">
+              <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-primary text-primary-foreground px-4 py-1 rounded-full text-sm font-bold">
+                MAIS VENDIDO
+              </div>
+              <h3 className="text-2xl font-bold font-heading mb-2">Pro</h3>
+              <div className="text-4xl font-bold mb-6 text-primary">R$ 99<span className="text-lg text-muted-foreground font-normal">/mês</span></div>
+              <ul className="space-y-4 mb-8 flex-1 text-foreground">
+                <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-primary" /> Até 5 barbeiros</li>
+                <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-primary" /> Gestão financeira avançada</li>
+                <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-primary" /> Lembretes WhatsApp</li>
+                <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-primary" /> Página personalizada</li>
+              </ul>
+              <Button variant="primary" className="w-full">Assinar Pro</Button>
+            </Card>
+
+            {/* Elite */}
+            <Card className="p-8 bg-black/40 border-white/5 flex flex-col">
+              <h3 className="text-2xl font-bold font-heading mb-2">Elite</h3>
+              <div className="text-4xl font-bold mb-6">R$ 199<span className="text-lg text-muted-foreground font-normal">/mês</span></div>
+              <ul className="space-y-4 mb-8 flex-1 text-muted-foreground">
+                <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-primary" /> Barbeiros ilimitados</li>
+                <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-primary" /> API e Integrações</li>
+                <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-primary" /> Multi-unidades</li>
+                <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-primary" /> Suporte prioritário 24/7</li>
+              </ul>
+              <Button variant="outline" className="w-full">Falar com Consultor</Button>
+            </Card>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="w-full border-t border-white/10 bg-background py-12 relative z-10">
+        <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6">
+          <div className="font-heading font-bold text-xl text-gradient">BarberSaaS</div>
+          <div className="text-muted-foreground text-sm">
+            © {new Date().getFullYear()} BarberSaaS. Todos os direitos reservados.
+          </div>
+        </div>
+      </footer>
+    </main>
   );
 }
