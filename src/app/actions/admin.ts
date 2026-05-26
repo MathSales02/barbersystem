@@ -15,13 +15,13 @@ async function getShopId(supabase: any, userId: string) {
 }
 
 // --- SERVIÇOS ---
-export async function createService(formData: FormData) {
+export async function createService(formData: FormData): Promise<void> {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "Não autenticado" };
+  if (!user) throw new Error("Não autenticado");
 
   const shopId = await getShopId(supabase, user.id);
-  if (!shopId) return { error: "Barbearia não encontrada" };
+  if (!shopId) throw new Error("Barbearia não encontrada");
 
   const name = formData.get("name") as string;
   const description = formData.get("description") as string;
@@ -40,15 +40,14 @@ export async function createService(formData: FormData) {
 
   if (error) {
     console.error(error);
-    return { error: "Erro ao criar serviço" };
+    throw new Error("Erro ao criar serviço");
   }
 
   revalidatePath("/dashboard/servicos");
-  revalidatePath("/[slug]", "page"); // Revalida a página pública
-  return { success: true };
+  revalidatePath("/[slug]", "page"); 
 }
 
-export async function deleteService(serviceId: string) {
+export async function deleteService(serviceId: string): Promise<void> {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return;
@@ -66,13 +65,13 @@ export async function deleteService(serviceId: string) {
 }
 
 // --- EQUIPE (BARBEIROS) ---
-export async function inviteBarber(formData: FormData) {
+export async function inviteBarber(formData: FormData): Promise<void> {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "Não autenticado" };
+  if (!user) throw new Error("Não autenticado");
 
   const shopId = await getShopId(supabase, user.id);
-  if (!shopId) return { error: "Barbearia não encontrada" };
+  if (!shopId) throw new Error("Barbearia não encontrada");
   
   const name = formData.get("name") as string;
   const specialty = formData.get("specialty") as string;
@@ -88,15 +87,14 @@ export async function inviteBarber(formData: FormData) {
 
   if (error) {
     console.error(error);
-    return { error: "Erro ao adicionar barbeiro" };
+    throw new Error("Erro ao adicionar barbeiro");
   }
 
   revalidatePath("/dashboard/equipe");
   revalidatePath("/[slug]", "page");
-  return { success: true };
 }
 
-export async function removeBarber(barberId: string) {
+export async function removeBarber(barberId: string): Promise<void> {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return;
