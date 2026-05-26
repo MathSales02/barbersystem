@@ -273,8 +273,9 @@ export default function Home() {
             <Link href="/login" className="text-zinc-500 hover:text-white transition-colors">Entrar</Link>
             <Link href="/register" className="text-zinc-500 hover:text-white transition-colors">Cadastrar Barbearia</Link>
           </div>
-          <div className="text-zinc-600 text-xs">
-            © {new Date().getFullYear()} BarberSaaS. Todos os direitos reservados.
+          <div className="text-zinc-600 text-xs flex flex-col md:items-end gap-1 text-center md:text-right">
+            <span>© {new Date().getFullYear()} BarberSaaS. Todos os direitos reservados.</span>
+            <span className="text-[10px] text-zinc-500">Desenvolvido pela <span className="text-[#D4AF37] font-semibold">Agência Dump</span></span>
           </div>
         </div>
       </footer>
