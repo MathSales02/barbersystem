@@ -25,18 +25,34 @@ export default async function DashboardLayout({
     .eq("id", user.id)
     .single();
 
-  if (!profile || profile.role !== "admin") {
+  if (!profile || (profile.role !== "admin" && profile.role !== "barber")) {
     redirect("/meus-agendamentos");
   }
 
-  // Verifica se o usuário tem uma barbearia cadastrada
-  const { data: shop } = await supabase
-    .from("barbershops")
-    .select("id")
-    .eq("owner_id", user.id)
-    .single();
+  const isAdmin = profile.role === "admin";
+  const isBarber = profile.role === "barber";
 
-  if (!shop) {
+  let hasShop = false;
+
+  if (isAdmin) {
+    // Verifica se o admin tem uma barbearia cadastrada
+    const { data: shop } = await supabase
+      .from("barbershops")
+      .select("id")
+      .eq("owner_id", user.id)
+      .single();
+    if (shop) hasShop = true;
+  } else if (isBarber) {
+    // Verifica se o barbeiro está associado a alguma barbearia
+    const { data: barber } = await supabase
+      .from("barbers")
+      .select("barbershop_id")
+      .eq("profile_id", user.id)
+      .single();
+    if (barber?.barbershop_id) hasShop = true;
+  }
+
+  if (!hasShop) {
     redirect("/onboarding");
   }
 
@@ -87,41 +103,53 @@ export default async function DashboardLayout({
             <Link href="/dashboard/agenda" className="flex items-center gap-3 px-4 py-3 rounded-xl text-muted-foreground hover:bg-white/5 hover:text-foreground transition-colors">
               <Calendar className="w-5 h-5" /> Agenda
             </Link>
-            <Link href="/dashboard/servicos" className="flex items-center gap-3 px-4 py-3 rounded-xl text-muted-foreground hover:bg-white/5 hover:text-foreground transition-colors">
-              <Scissors className="w-5 h-5" /> Serviços
-            </Link>
-            <Link href="/dashboard/equipe" className="flex items-center gap-3 px-4 py-3 rounded-xl text-muted-foreground hover:bg-white/5 hover:text-foreground transition-colors">
-              <User className="w-5 h-5" /> Equipe
-            </Link>
+            {isAdmin && (
+              <>
+                <Link href="/dashboard/servicos" className="flex items-center gap-3 px-4 py-3 rounded-xl text-muted-foreground hover:bg-white/5 hover:text-foreground transition-colors">
+                  <Scissors className="w-5 h-5" /> Serviços
+                </Link>
+                <Link href="/dashboard/equipe" className="flex items-center gap-3 px-4 py-3 rounded-xl text-muted-foreground hover:bg-white/5 hover:text-foreground transition-colors">
+                  <User className="w-5 h-5" /> Equipe
+                </Link>
+              </>
+            )}
             <Link href="/dashboard/clientes" className="flex items-center gap-3 px-4 py-3 rounded-xl text-muted-foreground hover:bg-white/5 hover:text-foreground transition-colors">
               <Users className="w-5 h-5" /> Clientes
             </Link>
             
             <div className="pt-4 mt-4 border-t border-white/5">
               <p className="px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Financeiro</p>
-              <Link href="/dashboard/financeiro" className="flex items-center gap-3 px-4 py-3 rounded-xl text-muted-foreground hover:bg-white/5 hover:text-foreground transition-colors">
-                <BarChart3 className="w-5 h-5" /> Dashboard
-              </Link>
+              {isAdmin && (
+                <Link href="/dashboard/financeiro" className="flex items-center gap-3 px-4 py-3 rounded-xl text-muted-foreground hover:bg-white/5 hover:text-foreground transition-colors">
+                  <BarChart3 className="w-5 h-5" /> Dashboard
+                </Link>
+              )}
               <Link href="/dashboard/financeiro/comissoes" className="flex items-center gap-3 px-4 py-3 rounded-xl text-muted-foreground hover:bg-white/5 hover:text-foreground transition-colors">
                 <Coins className="w-5 h-5" /> Comissões
               </Link>
-              <Link href="/dashboard/financeiro/caixa" className="flex items-center gap-3 px-4 py-3 rounded-xl text-muted-foreground hover:bg-white/5 hover:text-foreground transition-colors">
-                <DollarSign className="w-5 h-5" /> Caixa
-              </Link>
-              <Link href="/dashboard/financeiro/barbeiros" className="flex items-center gap-3 px-4 py-3 rounded-xl text-muted-foreground hover:bg-white/5 hover:text-foreground transition-colors">
-                <Users className="w-5 h-5" /> Barbeiros
-              </Link>
+              {isAdmin && (
+                <>
+                  <Link href="/dashboard/financeiro/caixa" className="flex items-center gap-3 px-4 py-3 rounded-xl text-muted-foreground hover:bg-white/5 hover:text-foreground transition-colors">
+                    <DollarSign className="w-5 h-5" /> Caixa
+                  </Link>
+                  <Link href="/dashboard/financeiro/barbeiros" className="flex items-center gap-3 px-4 py-3 rounded-xl text-muted-foreground hover:bg-white/5 hover:text-foreground transition-colors">
+                    <Users className="w-5 h-5" /> Barbeiros
+                  </Link>
+                </>
+              )}
             </div>
 
-            <div className="pt-4 mt-4 border-t border-white/5">
-              <p className="px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Configurações</p>
-              <Link href="/dashboard/settings/integrations" className="flex items-center gap-3 px-4 py-3 rounded-xl text-muted-foreground hover:bg-white/5 hover:text-foreground transition-colors">
-                <Settings className="w-5 h-5" /> Integrações
-              </Link>
-              <Link href="/dashboard/settings/billing" className="flex items-center gap-3 px-4 py-3 rounded-xl text-muted-foreground hover:bg-white/5 hover:text-foreground transition-colors">
-                <Settings className="w-5 h-5" /> Faturamento
-              </Link>
-            </div>
+            {isAdmin && (
+              <div className="pt-4 mt-4 border-t border-white/5">
+                <p className="px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Configurações</p>
+                <Link href="/dashboard/settings/integrations" className="flex items-center gap-3 px-4 py-3 rounded-xl text-muted-foreground hover:bg-white/5 hover:text-foreground transition-colors">
+                  <Settings className="w-5 h-5" /> Integrações
+                </Link>
+                <Link href="/dashboard/settings/billing" className="flex items-center gap-3 px-4 py-3 rounded-xl text-muted-foreground hover:bg-white/5 hover:text-foreground transition-colors">
+                  <Settings className="w-5 h-5" /> Faturamento
+                </Link>
+              </div>
+            )}
           </nav>
 
         <div className="p-4 border-t border-white/5">
