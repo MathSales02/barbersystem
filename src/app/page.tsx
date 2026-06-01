@@ -81,13 +81,14 @@ export default function Home() {
           </div>
 
           {/* Headline */}
-          <h1 className="text-4xl sm:text-5xl lg:text-[2.7rem] xl:text-[3rem] font-black font-heading leading-[1.15] tracking-tight text-zinc-950">
-            A diferença entre uma barbearia comum e uma barbearia <span className="text-primary">lucrativa</span> está na gestão.
+          <h1 className="text-4xl sm:text-5xl lg:text-[3.2rem] font-black font-heading leading-[1.1] tracking-tight text-zinc-950">
+            Você corta cabelo. <br />
+            <span className="text-primary">O BBS cuida do resto.</span>
           </h1>
 
           {/* Subheadline */}
-          <p className="text-[15px] text-zinc-600 leading-relaxed max-w-lg">
-            O BBS reúne agenda, financeiro e equipe em uma única plataforma.
+          <p className="text-[15px] text-zinc-600 leading-relaxed max-w-md">
+            Agendamentos automáticos, WhatsApp, financeiro e gestão completa para sua barbearia.
           </p>
 
           {/* CTAs */}
