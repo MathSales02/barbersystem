@@ -82,10 +82,7 @@ export default async function DashboardLayout({
       <aside className="fixed lg:static inset-y-0 left-0 z-50 w-64 border-r border-white/5 bg-[#0c0c0e]/95 lg:bg-card/30 flex flex-col backdrop-blur-xl transition-transform duration-300 -translate-x-full peer-checked:translate-x-0 lg:translate-x-0">
         <div className="h-16 flex items-center justify-between px-6 border-b border-white/5">
           <Link href="/" className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center shadow-[0_0_10px_rgba(220,38,38,0.3)]">
-              <Scissors className="w-3.5 h-3.5 text-white rotate-90" />
-            </div>
-            <span className="font-heading font-bold text-base text-foreground">BBS</span>
+            <img src="/bbs.png" alt="BBS Logo" className="h-7 w-auto object-contain" />
           </Link>
           <label 
             htmlFor="sidebar-toggle" 

@@ -38,12 +38,7 @@ export default function Home() {
       <nav className="w-full max-w-7xl mx-auto px-6 py-5 flex items-center justify-between z-50 absolute top-0 left-0 right-0">
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2 group">
-          <div className="w-8 h-8 rounded-lg bg-zinc-950 flex items-center justify-center shadow-sm group-hover:bg-primary transition-all duration-300">
-            <Scissors className="w-4 h-4 text-white rotate-90 group-hover:scale-110 transition-transform" />
-          </div>
-          <span className="font-heading font-black text-lg tracking-tight text-zinc-950">
-            BBS
-          </span>
+          <img src="/bbs.png" alt="BBS Logo" className="h-8 w-auto object-contain" />
         </Link>
 
         {/* Links centrais (desktop) */}
@@ -706,10 +701,7 @@ export default function Home() {
       <footer className="w-full border-t border-zinc-200/80 bg-white/80 backdrop-blur-md py-10 relative z-10">
         <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6">
           <Link href="/" className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-zinc-950 flex items-center justify-center shadow-sm">
-              <Scissors className="w-3.5 h-3.5 text-white rotate-90" />
-            </div>
-            <span className="font-heading font-black text-sm text-zinc-950">BBS</span>
+            <img src="/bbs.png" alt="BBS Logo" className="h-7 w-auto object-contain" />
           </Link>
 
           <div className="flex items-center gap-6 text-xs font-semibold">
