@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle, Zap } from "lucide-react";
+import { CheckCircle, Zap, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 
@@ -216,9 +216,10 @@ export function PricingSection() {
                   </div>
 
                   {/* ROI Badge */}
-                  <div className="bg-zinc-100 border border-zinc-200/80 rounded-xl p-2.5 text-center mb-5">
+                  <div className="bg-zinc-100 border border-zinc-200/80 rounded-xl p-2.5 flex items-center justify-center gap-1.5 mb-5">
+                    <Sparkles className="w-3.5 h-3.5 text-primary flex-shrink-0" />
                     <p className="text-[9px] font-bold text-zinc-650 leading-tight">
-                      🎯 <span className="text-zinc-900 font-black">{plan.roi}</span>
+                      <span className="text-zinc-900 font-black">{plan.roi}</span>
                     </p>
                   </div>
 

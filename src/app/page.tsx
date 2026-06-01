@@ -17,6 +17,7 @@ import {
   MessageCircle,
   ChevronRight,
   Building2,
+  Link2,
 } from "lucide-react";
 import Link from "next/link";
 import { InteractiveDemo } from "@/components/interactive-demo";
@@ -80,14 +81,13 @@ export default function Home() {
           </div>
 
           {/* Headline */}
-          <h1 className="text-4xl sm:text-5xl lg:text-[3.2rem] font-black font-heading leading-[1.1] tracking-tight text-zinc-950">
-            Deixe sua barbearia <br />
-            <span className="text-primary">na régua.</span>
+          <h1 className="text-4xl sm:text-5xl lg:text-[2.7rem] xl:text-[3rem] font-black font-heading leading-[1.15] tracking-tight text-zinc-950">
+            A diferença entre uma barbearia comum e uma barbearia <span className="text-primary">lucrativa</span> está na gestão.
           </h1>
 
           {/* Subheadline */}
-          <p className="text-[15px] text-zinc-600 leading-relaxed max-w-md">
-            Agendamentos online, WhatsApp automático, controle financeiro, comissão dos barbeiros e relatórios completos em uma única plataforma.
+          <p className="text-[15px] text-zinc-600 leading-relaxed max-w-lg">
+            O BBS reúne agenda, financeiro e equipe em uma única plataforma.
           </p>
 
           {/* CTAs */}
@@ -283,7 +283,6 @@ export default function Home() {
                 {/* Conteúdo */}
                 <div className="relative">
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="text-lg">💈</span>
                     <h3 className="text-lg font-black font-heading text-zinc-950 transition-colors">
                       Tenho uma Barbearia
                     </h3>
@@ -334,7 +333,6 @@ export default function Home() {
                 {/* Conteúdo */}
                 <div className="relative">
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="text-lg">✂️</span>
                     <h3 className="text-lg font-black font-heading text-zinc-950 transition-colors">
                       Sou Barbeiro
                     </h3>
@@ -380,8 +378,8 @@ export default function Home() {
           </div>
 
           {/* Nota sobre clientes */}
-          <div className="flex items-center justify-center gap-2 mt-10 text-zinc-500 text-xs font-medium bg-zinc-50 border border-zinc-200/60 rounded-xl py-3 px-4 max-w-xl mx-auto shadow-sm">
-            <span className="text-base">💡</span>
+          <div className="flex items-center justify-center gap-2.5 mt-10 text-zinc-500 text-xs font-medium bg-zinc-50 border border-zinc-200/60 rounded-xl py-3 px-4 max-w-xl mx-auto shadow-sm">
+            <Zap className="w-4 h-4 text-primary flex-shrink-0 animate-pulse" />
             <p className="text-center leading-relaxed">
               Clientes agendam diretamente pelo link da barbearia — <span className="text-zinc-800 font-bold">ex: bbs.com.br/minha-barbearia</span> — sem precisar criar conta.
             </p>
@@ -499,29 +497,32 @@ export default function Home() {
                 {[
                   {
                     num: "1",
-                    icon: "🔗",
+                    icon: Link2,
+                    iconColor: "text-emerald-400",
                     title: "Recebe o link da barbearia",
                     desc: "O proprietário compartilha um link exclusivo (ex: bbs.com.br/sua-barbearia) via WhatsApp, Instagram ou cartão de visita.",
                     bg: "bg-emerald-500/[0.03] border-emerald-500/10",
                   },
                   {
                     num: "2",
-                    icon: "✂️",
+                    icon: Scissors,
+                    iconColor: "text-zinc-400 rotate-90",
                     title: "Escolhe serviço, barbeiro e horário",
-                    desc: "Interface rápida com disponibilidade em tempo real. Sem baixar aplicativo, sem cadastro obrigatório.",
+                    desc: "Interface rápida com availability em tempo real. Sem baixar aplicativo, sem cadastro obrigatório.",
                     bg: "bg-zinc-950/40 border-zinc-850/30",
                   },
                   {
                     num: "3",
-                    icon: "✅",
+                    icon: CheckCircle,
+                    iconColor: "text-zinc-400",
                     title: "Confirma e pronto",
                     desc: "Recebe confirmação imediata e lembretes automáticos via WhatsApp antes do horário agendado.",
                     bg: "bg-zinc-950/40 border-zinc-850/30",
                   },
                 ].map((step) => (
                   <div key={step.num} className={`flex gap-4 p-4 rounded-xl border ${step.bg} transition-all`}>
-                    <div className="flex-shrink-0 w-8 h-8 rounded-xl bg-zinc-900/60 border border-zinc-800/60 flex items-center justify-center text-sm shadow-inner">
-                      {step.icon}
+                    <div className="flex-shrink-0 w-8 h-8 rounded-xl bg-zinc-900/60 border border-zinc-800/60 flex items-center justify-center shadow-inner">
+                      <step.icon className={`w-4 h-4 ${step.iconColor}`} />
                     </div>
                     <div>
                       <h4 className="text-[12px] font-bold text-white mb-0.5">{step.title}</h4>
@@ -590,29 +591,32 @@ export default function Home() {
                 {[
                   {
                     num: "1",
-                    icon: "📱",
+                    icon: Smartphone,
+                    iconColor: "text-primary",
                     title: "Recebe o agendamento na hora",
                     desc: "Cada novo agendamento aparece imediatamente no painel. Sem planilha, sem complicação ou anotação manual.",
                     bg: "bg-primary/[0.03] border-primary/10",
                   },
                   {
                     num: "2",
-                    icon: "📅",
+                    icon: Calendar,
+                    iconColor: "text-zinc-400",
                     title: "Visualiza sua agenda do dia",
                     desc: "Veja todos os seus atendimentos em ordem cronológica com nome do cliente, serviço e horário de forma limpa.",
                     bg: "bg-zinc-950/40 border-zinc-850/30",
                   },
                   {
                     num: "3",
-                    icon: "💰",
+                    icon: DollarSign,
+                    iconColor: "text-zinc-400",
                     title: "Acompanha suas comissões",
                     desc: "Sua comissão é calculada automaticamente em cada atendimento. Transparência total com o proprietário.",
                     bg: "bg-zinc-950/40 border-zinc-850/30",
                   },
                 ].map((step) => (
                   <div key={step.num} className={`flex gap-4 p-4 rounded-xl border ${step.bg} transition-all`}>
-                    <div className="flex-shrink-0 w-8 h-8 rounded-xl bg-zinc-900/60 border border-zinc-800/60 flex items-center justify-center text-sm shadow-inner">
-                      {step.icon}
+                    <div className="flex-shrink-0 w-8 h-8 rounded-xl bg-zinc-900/60 border border-zinc-800/60 flex items-center justify-center shadow-inner">
+                      <step.icon className={`w-4 h-4 ${step.iconColor}`} />
                     </div>
                     <div>
                       <h4 className="text-[12px] font-bold text-white mb-0.5">{step.title}</h4>
