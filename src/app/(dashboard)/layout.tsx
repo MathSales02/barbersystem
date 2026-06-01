@@ -1,4 +1,4 @@
-import { Calendar, LayoutDashboard, LogOut, Scissors, Settings, User, Users, Coins, DollarSign, BarChart3 } from "lucide-react";
+import { Calendar, LayoutDashboard, LogOut, Scissors, Settings, User, Users, Coins, DollarSign, BarChart3, Menu } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/utils/supabase/server";
@@ -53,13 +53,31 @@ export default async function DashboardLayout({
 
   return (
     <div className="flex h-screen w-full bg-background overflow-hidden">
+      {/* Checkbox para controlar o estado da sidebar em mobile */}
+      <input type="checkbox" id="sidebar-toggle" className="hidden peer" />
+
+      {/* Overlay escuro em mobile ao abrir a sidebar */}
+      <label 
+        htmlFor="sidebar-toggle" 
+        className="fixed inset-0 bg-black/60 z-40 transition-opacity duration-300 opacity-0 pointer-events-none peer-checked:opacity-100 peer-checked:pointer-events-auto lg:hidden"
+      />
+
       {/* Sidebar */}
-      <aside className="w-64 border-r border-white/5 bg-card/30 flex flex-col backdrop-blur-xl">
-        <div className="h-16 flex items-center px-6 border-b border-white/5">
+      <aside className="fixed lg:static inset-y-0 left-0 z-50 w-64 border-r border-white/5 bg-[#0c0c0e]/95 lg:bg-card/30 flex flex-col backdrop-blur-xl transition-transform duration-300 -translate-x-full peer-checked:translate-x-0 lg:translate-x-0">
+        <div className="h-16 flex items-center justify-between px-6 border-b border-white/5">
           <Link href="/" className="flex items-center gap-2 text-primary">
             <Scissors className="w-5 h-5" />
             <span className="font-heading font-bold text-lg text-foreground">BarberSaaS</span>
           </Link>
+          <label 
+            htmlFor="sidebar-toggle" 
+            className="lg:hidden p-1.5 rounded-lg text-muted-foreground hover:bg-white/5 hover:text-foreground cursor-pointer"
+          >
+            <span className="sr-only">Fechar menu</span>
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </label>
         </div>
         
         <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
@@ -127,16 +145,24 @@ export default async function DashboardLayout({
 
       {/* Main Content */}
       <main className="flex-1 flex flex-col h-full relative">
-        <header className="h-16 border-b border-white/5 bg-background/50 backdrop-blur-md flex items-center justify-between px-8 z-10">
-          <h2 className="font-heading font-bold text-xl">Visão Geral</h2>
+        <header className="h-16 border-b border-white/5 bg-background/50 backdrop-blur-md flex items-center justify-between px-4 md:px-6 lg:px-8 z-10">
+          <div className="flex items-center gap-2">
+            <label 
+              htmlFor="sidebar-toggle" 
+              className="lg:hidden p-2 rounded-lg text-muted-foreground hover:bg-white/5 hover:text-foreground cursor-pointer"
+            >
+              <Menu className="w-5 h-5" />
+            </label>
+            <h2 className="font-heading font-bold text-lg md:text-xl">Painel</h2>
+          </div>
           <div className="flex items-center gap-4">
-            <div className="px-3 py-1.5 rounded-full bg-primary/10 text-primary text-sm font-medium border border-primary/20">
+            <div className="px-3 py-1.5 rounded-full bg-primary/10 text-primary text-xs md:text-sm font-medium border border-primary/20">
               Plano Pro
             </div>
           </div>
         </header>
         
-        <div className="flex-1 overflow-y-auto p-8 relative z-0">
+        <div className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 relative z-0">
           {/* Background Decorativo sutil no conteúdo */}
           <div className="absolute top-[-10%] right-[-5%] w-[30%] h-[30%] bg-primary/5 blur-[100px] rounded-full pointer-events-none" />
           {children}
