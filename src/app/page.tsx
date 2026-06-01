@@ -1,5 +1,4 @@
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import {
   ArrowRight,
   Calendar,
@@ -433,7 +432,7 @@ export default function Home() {
                 desc: "Seus clientes acessam um link exclusivo da sua barbearia e agendam em segundos.",
               },
             ].map((feature) => (
-              <Card
+              <div
                 key={feature.title}
                 className="p-6 bg-white hover:bg-zinc-50/50 transition-all duration-300 border border-zinc-200/80 rounded-2xl flex flex-col gap-4 hover:border-zinc-300 hover:shadow-md group shadow-sm"
               >
@@ -444,7 +443,7 @@ export default function Home() {
                   <h3 className="text-sm font-bold font-heading text-zinc-950 mb-1.5 transition-colors">{feature.title}</h3>
                   <p className="text-[12px] text-zinc-650 leading-relaxed font-medium">{feature.desc}</p>
                 </div>
-              </Card>
+              </div>
             ))}
           </div>
         </div>
