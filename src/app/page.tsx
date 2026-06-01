@@ -66,13 +66,12 @@ export default function Home() {
           </div>
           
           <h1 className="text-5xl md:text-7xl font-bold font-heading leading-[1.05] tracking-tight text-white">
-            Gestão & Agendamento <br />
-            <span className="text-gradient font-extrabold">Exclusivo</span> <br />
-            para seu negócio.
+            Controle toda sua barbearia <br />
+            em uma <span className="text-gradient font-extrabold">única tela</span>.
           </h1>
           
           <p className="text-base md:text-lg text-zinc-400 max-w-xl leading-relaxed">
-            Otimize a agenda dos seus profissionais, acabe com as faltas enviando lembretes automatizados via WhatsApp e ofereça um painel financeiro B2B completo. Tudo sob a marca da sua barbearia.
+            Agenda, financeiro, equipe e relatórios em tempo real.
           </p>
           
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-4 w-full sm:w-auto">
