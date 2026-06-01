@@ -39,7 +39,7 @@ export default function Home() {
             <Scissors className="w-3.5 h-3.5 text-white rotate-90" />
           </div>
           <span className="font-heading font-bold text-base tracking-tight text-white">
-            NaRegua
+            BBS
           </span>
         </Link>
 
@@ -139,7 +139,7 @@ export default function Home() {
                 <div className="w-2.5 h-2.5 rounded-full bg-[#28c840]" />
               </div>
               <div className="px-3 py-0.5 rounded bg-zinc-900 border border-zinc-800/40 text-[9px] text-zinc-500 font-mono">
-                naregua.com.br/painel
+                bbs.com.br/painel
               </div>
               <div className="w-12" />
             </div>
@@ -245,7 +245,7 @@ export default function Home() {
       </section>
 
       {/* ════════════════════════════════════════
-          SEÇÃO: COMO DESEJA ACESSAR O NAREGUA?
+          SEÇÃO: COMO DESEJA ACESSAR O BBS?
       ════════════════════════════════════════ */}
       <section id="acesso" className="w-full py-20 relative z-10 scroll-mt-20">
         <div className="max-w-5xl mx-auto px-6">
@@ -254,7 +254,7 @@ export default function Home() {
           <div className="text-center mb-12">
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold font-heading text-white leading-tight">
               Como deseja acessar o{" "}
-              <span className="text-primary">NaRegua</span>?
+              <span className="text-primary">BBS</span>?
             </h2>
             <p className="text-zinc-400 text-sm mt-3 max-w-md mx-auto leading-relaxed">
               Uma plataforma completa para proprietários e profissionais de barbearia.
@@ -380,7 +380,7 @@ export default function Home() {
           {/* Nota sobre clientes */}
           <p className="text-center text-[11px] text-zinc-600 mt-8">
             🔗 Clientes agendam diretamente pelo link da barbearia —{" "}
-            <span className="text-zinc-500">ex: naregua.com.br/minha-barbearia</span>
+            <span className="text-zinc-500">ex: bbs.com.br/minha-barbearia</span>
             {" "}— sem precisar criar conta.
           </p>
         </div>
@@ -634,7 +634,7 @@ export default function Home() {
             <div className="w-6 h-6 rounded-lg bg-primary flex items-center justify-center shadow-[0_0_8px_rgba(220,38,38,0.35)]">
               <Scissors className="w-3 h-3 text-white rotate-90" />
             </div>
-            <span className="font-heading font-semibold text-sm text-white">NaRegua</span>
+            <span className="font-heading font-semibold text-sm text-white">BBS</span>
           </Link>
 
           <div className="flex items-center gap-6 text-xs">
@@ -644,7 +644,7 @@ export default function Home() {
           </div>
 
           <div className="text-zinc-600 text-[10px] flex flex-col md:items-end gap-0.5 text-center md:text-right">
-            <span>© {new Date().getFullYear()} NaRegua. Todos os direitos reservados.</span>
+            <span>© {new Date().getFullYear()} BBS. Todos os direitos reservados.</span>
             <span>Desenvolvido pela <span className="text-zinc-400 font-medium">Agência Dump</span></span>
           </div>
         </div>

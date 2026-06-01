@@ -85,7 +85,7 @@ export default async function DashboardLayout({
             <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center shadow-[0_0_10px_rgba(220,38,38,0.3)]">
               <Scissors className="w-3.5 h-3.5 text-white rotate-90" />
             </div>
-            <span className="font-heading font-bold text-base text-foreground">NaRegua</span>
+            <span className="font-heading font-bold text-base text-foreground">BBS</span>
           </Link>
           <label 
             htmlFor="sidebar-toggle" 

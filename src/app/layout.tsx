@@ -13,8 +13,8 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "BarberSaaS - Agendamento Premium",
-  description: "SaaS Premium de agendamento para barbearias.",
+  title: "BBS - Gestão Profissional para Barbearias",
+  description: "Agendamentos online, WhatsApp automático, controle financeiro e comissões para barbearias. Tudo em uma única plataforma.",
 };
 
 export default function RootLayout({
