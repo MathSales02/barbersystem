@@ -1,4 +1,4 @@
-import { Calendar, LayoutDashboard, LogOut, Scissors, Settings, User, Users } from "lucide-react";
+import { Calendar, LayoutDashboard, LogOut, Scissors, Settings, User, Users, Coins, DollarSign, BarChart3 } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/utils/supabase/server";
@@ -62,7 +62,7 @@ export default async function DashboardLayout({
           </Link>
         </div>
         
-        <nav className="flex-1 p-4 space-y-2">
+        <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
             <Link href="/dashboard" className="flex items-center gap-3 px-4 py-3 rounded-xl bg-primary/10 text-primary font-medium">
               <LayoutDashboard className="w-5 h-5" /> Visão Geral
             </Link>
@@ -75,6 +75,26 @@ export default async function DashboardLayout({
             <Link href="/dashboard/equipe" className="flex items-center gap-3 px-4 py-3 rounded-xl text-muted-foreground hover:bg-white/5 hover:text-foreground transition-colors">
               <User className="w-5 h-5" /> Equipe
             </Link>
+            <Link href="/dashboard/clientes" className="flex items-center gap-3 px-4 py-3 rounded-xl text-muted-foreground hover:bg-white/5 hover:text-foreground transition-colors">
+              <Users className="w-5 h-5" /> Clientes
+            </Link>
+            
+            <div className="pt-4 mt-4 border-t border-white/5">
+              <p className="px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Financeiro</p>
+              <Link href="/dashboard/financeiro" className="flex items-center gap-3 px-4 py-3 rounded-xl text-muted-foreground hover:bg-white/5 hover:text-foreground transition-colors">
+                <BarChart3 className="w-5 h-5" /> Dashboard
+              </Link>
+              <Link href="/dashboard/financeiro/comissoes" className="flex items-center gap-3 px-4 py-3 rounded-xl text-muted-foreground hover:bg-white/5 hover:text-foreground transition-colors">
+                <Coins className="w-5 h-5" /> Comissões
+              </Link>
+              <Link href="/dashboard/financeiro/caixa" className="flex items-center gap-3 px-4 py-3 rounded-xl text-muted-foreground hover:bg-white/5 hover:text-foreground transition-colors">
+                <DollarSign className="w-5 h-5" /> Caixa
+              </Link>
+              <Link href="/dashboard/financeiro/barbeiros" className="flex items-center gap-3 px-4 py-3 rounded-xl text-muted-foreground hover:bg-white/5 hover:text-foreground transition-colors">
+                <Users className="w-5 h-5" /> Barbeiros
+              </Link>
+            </div>
+
             <div className="pt-4 mt-4 border-t border-white/5">
               <p className="px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Configurações</p>
               <Link href="/dashboard/settings/integrations" className="flex items-center gap-3 px-4 py-3 rounded-xl text-muted-foreground hover:bg-white/5 hover:text-foreground transition-colors">

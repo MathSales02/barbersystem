@@ -110,3 +110,209 @@ export async function removeBarber(barberId: string): Promise<void> {
   revalidatePath("/dashboard/equipe");
   revalidatePath("/[slug]", "page");
 }
+
+// --- FINANCEIRO (COMISSÕES, DESPESAS E FECHAMENTOS) ---
+
+export async function updateBarberCommission(barberId: string, percentage: number): Promise<void> {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error("Não autorizado");
+
+  const shopId = await getShopId(supabase, user.id);
+  if (!shopId) throw new Error("Barbearia não encontrada");
+
+  const { error } = await supabase
+    .from("barbers")
+    .update({ commission_percentage: percentage })
+    .eq("id", barberId)
+    .eq("barbershop_id", shopId);
+
+  if (error) {
+    console.error("Erro ao atualizar comissão:", error);
+    throw new Error("Erro ao atualizar comissão");
+  }
+
+  revalidatePath("/dashboard/financeiro/comissoes");
+  revalidatePath("/dashboard/financeiro/barbeiros");
+}
+
+export async function updateBarberStatus(barberId: string, isActive: boolean): Promise<void> {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error("Não autorizado");
+
+  const shopId = await getShopId(supabase, user.id);
+  if (!shopId) throw new Error("Barbearia não encontrada");
+
+  const { error } = await supabase
+    .from("barbers")
+    .update({ is_active: isActive })
+    .eq("id", barberId)
+    .eq("barbershop_id", shopId);
+
+  if (error) {
+    console.error("Erro ao atualizar status do barbeiro:", error);
+    throw new Error("Erro ao atualizar status do barbeiro");
+  }
+
+  revalidatePath("/dashboard/financeiro/comissoes");
+  revalidatePath("/dashboard/equipe");
+}
+
+export async function updateAppointmentStatus(appointmentId: string, status: string): Promise<void> {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error("Não autorizado");
+
+  const shopId = await getShopId(supabase, user.id);
+  if (!shopId) throw new Error("Barbearia não encontrada");
+
+  const { error } = await supabase
+    .from("appointments")
+    .update({ status })
+    .eq("id", appointmentId)
+    .eq("barbershop_id", shopId);
+
+  if (error) {
+    console.error("Erro ao atualizar status do agendamento:", error);
+    throw new Error("Erro ao atualizar status");
+  }
+
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/financeiro");
+  revalidatePath("/dashboard/financeiro/caixa");
+  revalidatePath("/dashboard/financeiro/barbeiros");
+}
+
+export async function createExpense(formData: FormData): Promise<void> {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error("Não autorizado");
+
+  const shopId = await getShopId(supabase, user.id);
+  if (!shopId) throw new Error("Barbearia não encontrada");
+
+  const description = formData.get("description") as string;
+  const category = formData.get("category") as string;
+  const amount = parseFloat(formData.get("amount") as string);
+  const date = formData.get("date") as string;
+  const observations = formData.get("observations") as string;
+
+  const { error } = await supabase
+    .from("financial_transactions")
+    .insert([
+      {
+        barbershop_id: shopId,
+        type: "saida",
+        amount,
+        description,
+        category,
+        date: new Date(date).toISOString(),
+        observations,
+        commission_amount: 0,
+        barbershop_amount: -amount
+      }
+    ]);
+
+  if (error) {
+    console.error("Erro ao criar despesa:", error);
+    throw new Error("Erro ao criar despesa");
+  }
+
+  revalidatePath("/dashboard/financeiro/caixa");
+  revalidatePath("/dashboard/financeiro");
+}
+
+export async function deleteExpense(expenseId: string): Promise<void> {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error("Não autorizado");
+
+  const shopId = await getShopId(supabase, user.id);
+  if (!shopId) throw new Error("Barbearia não encontrada");
+
+  const { error } = await supabase
+    .from("financial_transactions")
+    .delete()
+    .eq("id", expenseId)
+    .eq("barbershop_id", shopId)
+    .eq("type", "saida"); // Apenas saídas manuais podem ser deletadas
+
+  if (error) {
+    console.error("Erro ao excluir despesa:", error);
+    throw new Error("Erro ao excluir despesa");
+  }
+
+  revalidatePath("/dashboard/financeiro/caixa");
+  revalidatePath("/dashboard/financeiro");
+}
+
+export async function closeMonth(
+  barberId: string,
+  periodStart: string,
+  periodEnd: string,
+  appointmentsCount: number,
+  totalRevenue: number,
+  commissionPercentage: number,
+  commissionAmount: number
+): Promise<void> {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error("Não autorizado");
+
+  const shopId = await getShopId(supabase, user.id);
+  if (!shopId) throw new Error("Barbearia não encontrada");
+
+  // Verificar se já existe um fechamento consolidado para esse barbeiro e período
+  const { data: existing } = await supabase
+    .from("monthly_consolidations")
+    .select("id")
+    .eq("barbershop_id", shopId)
+    .eq("barber_id", barberId)
+    .eq("period_start", periodStart)
+    .eq("period_end", periodEnd)
+    .maybeSingle();
+
+  if (existing) {
+    const { error } = await supabase
+      .from("monthly_consolidations")
+      .update({
+        appointments_count: appointmentsCount,
+        total_revenue: totalRevenue,
+        commission_percentage: commissionPercentage,
+        commission_amount: commissionAmount,
+        status: "pago",
+        signature_date: new Date().toISOString()
+      })
+      .eq("id", existing.id);
+
+    if (error) {
+      console.error("Erro ao atualizar fechamento:", error);
+      throw new Error("Erro ao atualizar fechamento");
+    }
+  } else {
+    const { error } = await supabase
+      .from("monthly_consolidations")
+      .insert([
+        {
+          barbershop_id: shopId,
+          barber_id: barberId,
+          period_start: periodStart,
+          period_end: periodEnd,
+          appointments_count: appointmentsCount,
+          total_revenue: totalRevenue,
+          commission_percentage: commissionPercentage,
+          commission_amount: commissionAmount,
+          status: "pago",
+          signature_date: new Date().toISOString()
+        }
+      ]);
+
+    if (error) {
+      console.error("Erro ao criar fechamento:", error);
+      throw new Error("Erro ao criar fechamento");
+    }
+  }
+
+  revalidatePath("/dashboard/financeiro/barbeiros");
+}
