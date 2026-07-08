@@ -75,20 +75,46 @@ export async function inviteBarber(formData: FormData): Promise<void> {
   
   const name = formData.get("name") as string;
   const specialty = formData.get("specialty") as string;
+  const services = formData.getAll("services") as string[];
+  const startTime = formData.get("start_time") as string || "09:00";
+  const endTime = formData.get("end_time") as string || "18:00";
 
-  const { error } = await supabase.from("barbers").insert([
+  const { data: newBarber, error } = await supabase.from("barbers").insert([
     {
       barbershop_id: shopId,
       name,
       specialty,
       is_active: true
     },
-  ]);
+  ]).select("id").single();
 
-  if (error) {
-    console.error("❌ inviteBarber error:", error.message, "| code:", error.code, "| details:", error.details);
-    throw new Error(`Erro ao adicionar barbeiro: ${error.message}`);
+  if (error || !newBarber) {
+    console.error("❌ inviteBarber error:", error?.message, "| code:", error?.code, "| details:", error?.details);
+    throw new Error(`Erro ao adicionar barbeiro: ${error?.message || "Desconhecido"}`);
   }
+
+  const barberId = newBarber.id;
+
+  if (services && services.length > 0) {
+    const servicesToInsert = services.map(serviceId => ({
+      barber_id: barberId,
+      service_id: serviceId
+    }));
+    const { error: servicesError } = await supabase.from("barber_services").insert(servicesToInsert);
+    if (servicesError) console.error("Erro ao vincular serviços", servicesError);
+  }
+
+  const availabilityToInsert = [1, 2, 3, 4, 5].map(day => ({
+    barber_id: barberId,
+    barbershop_id: shopId,
+    day_of_week: day,
+    start_time: startTime,
+    end_time: endTime,
+    is_active: true
+  }));
+
+  const { error: availabilityError } = await supabase.from("barber_availability").insert(availabilityToInsert);
+  if (availabilityError) console.error("Erro ao vincular horários", availabilityError);
 
   revalidatePath("/dashboard/equipe");
   revalidatePath("/[slug]", "page");

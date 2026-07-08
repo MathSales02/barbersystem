@@ -21,6 +21,12 @@ export default async function EquipePage() {
     .select("*")
     .eq("barbershop_id", shop?.id);
 
+  // Buscar serviços
+  const { data: services } = await supabase
+    .from("services")
+    .select("id, name")
+    .eq("barbershop_id", shop?.id);
+
   return (
     <div className="space-y-8 max-w-5xl">
       <div className="flex justify-between items-center">
@@ -54,6 +60,47 @@ export default async function EquipePage() {
                 placeholder="Ex: Especialista em Degradê" 
               />
             </div>
+            
+            <div>
+              <label className="text-sm font-medium block mb-1">Horário de Trabalho (Seg a Sex)</label>
+              <div className="flex items-center gap-2">
+                <input 
+                  type="time" 
+                  name="start_time" 
+                  defaultValue="09:00" 
+                  className="w-full bg-black/50 border border-white/10 rounded-md p-2 text-white" 
+                  required
+                />
+                <span className="text-muted-foreground">até</span>
+                <input 
+                  type="time" 
+                  name="end_time" 
+                  defaultValue="18:00" 
+                  className="w-full bg-black/50 border border-white/10 rounded-md p-2 text-white" 
+                  required
+                />
+              </div>
+            </div>
+
+            {services && services.length > 0 && (
+              <div>
+                <label className="text-sm font-medium mb-2 block">Serviços que realiza</label>
+                <div className="space-y-2 max-h-40 overflow-y-auto p-2 bg-black/20 rounded-md border border-white/5">
+                  {services.map(service => (
+                    <label key={service.id} className="flex items-center gap-2 cursor-pointer">
+                      <input 
+                        type="checkbox" 
+                        name="services" 
+                        value={service.id} 
+                        className="rounded border-white/10 bg-black/50 text-primary focus:ring-primary" 
+                      />
+                      <span className="text-sm">{service.name}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <Button type="submit" variant="primary" className="w-full">
               <Plus className="w-4 h-4 mr-2" /> Adicionar à Equipe
             </Button>
