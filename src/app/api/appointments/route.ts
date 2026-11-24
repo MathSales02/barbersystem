@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/utils/supabase/server";
+import { computeSlots } from "@/lib/slots";
+import { shopDateString } from "@/lib/timezone";
 
 export async function POST(req: Request) {
   const supabase = await createClient();
@@ -9,65 +11,36 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Não autenticado" }, { status: 401 });
   }
 
-  const { barbershop_id, barber_id, service_id, start_time, end_time } = await req.json();
+  const { barbershop_id, barber_id, service_id, start_time } = await req.json();
 
-  if (!barbershop_id || !service_id || !start_time || !end_time) {
+  if (!barbershop_id || !barber_id || !service_id || !start_time) {
     return NextResponse.json({ error: "Dados incompletos" }, { status: 400 });
   }
 
-  let chosenBarberId = barber_id;
-
-  if (barber_id === "any") {
-    // Buscar o dia da semana (0 = Domingo, 1 = Segunda, ..., 6 = Sábado)
-    const dayOfWeek = new Date(start_time).getDay();
-
-    // 1. Buscar os barbeiros ativos da barbearia que trabalham nesse dia
-    const { data: workingBarbers } = await supabase
-      .from("barber_availability")
-      .select("barber_id")
-      .eq("barbershop_id", barbershop_id)
-      .eq("day_of_week", dayOfWeek)
-      .eq("is_active", true);
-
-    if (!workingBarbers || workingBarbers.length === 0) {
-      return NextResponse.json({ error: "Sem barbeiros disponíveis para este horário" }, { status: 409 });
-    }
-
-    // 2. Encontrar o primeiro barbeiro sem agendamento conflitante
-    let found = false;
-    for (const wb of workingBarbers) {
-      const { data: conflict } = await supabase
-        .from("appointments")
-        .select("id")
-        .eq("barber_id", wb.barber_id)
-        .eq("start_time", start_time)
-        .in("status", ["pendente", "confirmado"])
-        .maybeSingle();
-
-      if (!conflict) {
-        chosenBarberId = wb.barber_id;
-        found = true;
-        break;
-      }
-    }
-
-    if (!found) {
-      return NextResponse.json({ error: "Todos os profissionais estão ocupados neste horário" }, { status: 409 });
-    }
-  } else {
-    // Verificar se o barbeiro específico tem conflito no horário
-    const { data: conflict } = await supabase
-      .from("appointments")
-      .select("id")
-      .eq("barber_id", barber_id)
-      .eq("start_time", start_time)
-      .in("status", ["pendente", "confirmado"])
-      .maybeSingle();
-
-    if (conflict) {
-      return NextResponse.json({ error: "Horário já ocupado" }, { status: 409 });
-    }
+  const start = new Date(start_time);
+  if (Number.isNaN(start.getTime())) {
+    return NextResponse.json({ error: "Horário inválido" }, { status: 400 });
   }
+
+  // Revalida o horário no servidor (duração, expediente, conflitos) em vez de confiar no navegador
+  const result = await computeSlots(supabase, {
+    barbershopId: barbershop_id,
+    serviceId: service_id,
+    barberId: barber_id,
+    date: shopDateString(start),
+  });
+
+  if (!result.ok) {
+    return NextResponse.json({ error: result.error }, { status: result.status });
+  }
+
+  const slot = result.slots.find((s) => new Date(s.start).getTime() === start.getTime());
+  if (!slot) {
+    return NextResponse.json({ error: "Este horário não está mais disponível" }, { status: 409 });
+  }
+
+  const chosenBarberId = barber_id === "any" ? slot.barberIds[0] : barber_id;
+  const end = new Date(start.getTime() + result.durationMinutes * 60_000);
 
   const { data: appointment, error } = await supabase
     .from("appointments")
@@ -76,22 +49,26 @@ export async function POST(req: Request) {
       barber_id: chosenBarberId,
       client_id: user.id,
       service_id,
-      start_time,
-      end_time,
+      start_time: start.toISOString(),
+      end_time: end.toISOString(),
       status: "pendente",
     }])
     .select()
     .maybeSingle();
 
   if (error) {
+    // 23P01 = violação da restrição de sobreposição (alguém reservou ao mesmo tempo)
+    if (error.code === "23P01") {
+      return NextResponse.json({ error: "Este horário acabou de ser reservado. Escolha outro." }, { status: 409 });
+    }
     console.error("Appointment error:", error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({ error: "Não foi possível criar o agendamento" }, { status: 500 });
   }
 
   return NextResponse.json({ success: true, appointment });
 }
 
-export async function GET(req: Request) {
+export async function GET() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Não autenticado" }, { status: 401 });

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/utils/supabase/server";
+import { getSiteUrl } from "@/lib/site-url";
 
 export async function GET() {
   const supabase = await createClient();
@@ -10,14 +11,18 @@ export async function GET() {
   }
 
   const clientId = process.env.GOOGLE_CLIENT_ID;
-  const redirectUri = `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/api/auth/google/callback`;
-  
   if (!clientId) {
     return new NextResponse("Google OAuth não configurado", { status: 500 });
   }
 
-  const scope = "https://www.googleapis.com/auth/calendar.events";
-  const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}&redirect_uri=${redirectUri}&response_type=code&scope=${scope}&access_type=offline&prompt=consent`;
+  const params = new URLSearchParams({
+    client_id: clientId,
+    redirect_uri: `${getSiteUrl()}/api/auth/google/callback`,
+    response_type: "code",
+    scope: "https://www.googleapis.com/auth/calendar.events",
+    access_type: "offline",
+    prompt: "consent",
+  });
 
-  return NextResponse.redirect(authUrl);
+  return NextResponse.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`);
 }

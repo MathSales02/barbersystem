@@ -9,7 +9,7 @@ export default async function PublicBookingPage(props: { params: Promise<{ slug:
 
   const { data: shop } = await supabase
     .from("barbershops")
-    .select("*")
+    .select("id, name, address, slug")
     .eq("slug", params.slug)
     .single();
 

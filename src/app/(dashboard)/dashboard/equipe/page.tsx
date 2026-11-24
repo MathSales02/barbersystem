@@ -3,8 +3,12 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Plus, Trash, User } from "lucide-react";
 import { inviteBarber, removeBarber } from "@/app/actions/admin";
+import { CopyLinkButton } from "@/components/copy-link-button";
+import { getSiteUrl } from "@/lib/site-url";
+import Link from "next/link";
 
-export default async function EquipePage() {
+export default async function EquipePage(props: { searchParams: Promise<{ error?: string }> }) {
+  const searchParams = await props.searchParams;
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
@@ -20,6 +24,14 @@ export default async function EquipePage() {
     .from("barbers")
     .select("*")
     .eq("barbershop_id", shop?.id);
+
+  // Convites pendentes (barbeiros que ainda não criaram conta)
+  const { data: invites } = await supabase
+    .from("barber_invites")
+    .select("barber_id, token, accepted_at")
+    .eq("barbershop_id", shop?.id);
+  const inviteByBarber = new Map((invites ?? []).map((i) => [i.barber_id, i]));
+  const siteUrl = getSiteUrl();
 
   // Buscar serviços
   const { data: services } = await supabase
@@ -37,6 +49,13 @@ export default async function EquipePage() {
           </p>
         </div>
       </div>
+
+      {searchParams.error === "limite" && (
+        <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-500 text-sm">
+          Você atingiu o limite de barbeiros ativos do seu plano.{" "}
+          <Link href="/dashboard/settings/billing" className="underline font-medium">Fazer upgrade</Link>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
         {/* Formulário de Criação */}
@@ -121,6 +140,13 @@ export default async function EquipePage() {
                     <p className="text-sm text-primary font-medium mt-1">
                       {barber.specialty || 'Geral'}
                     </p>
+                    {barber.profile_id ? (
+                      <p className="text-xs text-green-500 mt-1">Conta vinculada</p>
+                    ) : inviteByBarber.get(barber.id) && !inviteByBarber.get(barber.id)?.accepted_at ? (
+                      <div className="mt-2">
+                        <CopyLinkButton url={`${siteUrl}/convite/${inviteByBarber.get(barber.id)!.token}`} label="Copiar link de convite" />
+                      </div>
+                    ) : null}
                   </div>
                 </div>
                 <form action={async () => {

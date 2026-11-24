@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/utils/supabase/server";
+import { computeSlots } from "@/lib/slots";
 
 export async function POST(req: Request) {
   const supabase = await createClient();
@@ -47,57 +48,21 @@ export async function POST(req: Request) {
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
-  const barber_id = searchParams.get("barber_id");
-  const date = searchParams.get("date"); // YYYY-MM-DD
+  const barberId = searchParams.get("barber_id");
+  const barbershopId = searchParams.get("barbershop_id");
+  const serviceId = searchParams.get("service_id");
+  const date = searchParams.get("date"); // YYYY-MM-DD (fuso da barbearia)
 
-  if (!barber_id || !date) {
+  if (!barberId || !barbershopId || !serviceId || !date) {
     return NextResponse.json({ error: "Parâmetros inválidos" }, { status: 400 });
   }
 
   const supabase = await createClient();
-  const dayOfWeek = new Date(date + "T12:00:00").getDay();
+  const result = await computeSlots(supabase, { barbershopId, serviceId, barberId, date });
 
-  // Buscar disponibilidade do barbeiro naquele dia
-  const { data: avail } = await supabase
-    .from("barber_availability")
-    .select("start_time, end_time")
-    .eq("barber_id", barber_id)
-    .eq("day_of_week", dayOfWeek)
-    .eq("is_active", true)
-    .single();
-
-  if (!avail) return NextResponse.json({ slots: [] });
-
-  // Buscar agendamentos existentes naquele dia
-  const startOfDay = `${date}T00:00:00.000Z`;
-  const endOfDay = `${date}T23:59:59.999Z`;
-
-  const { data: appointments } = await supabase
-    .from("appointments")
-    .select("start_time, end_time")
-    .eq("barber_id", barber_id)
-    .gte("start_time", startOfDay)
-    .lte("start_time", endOfDay)
-    .in("status", ["pendente", "confirmado"]);
-
-  // Gerar slots de 60 minutos dentro do horário
-  const slots: string[] = [];
-  const [startH] = avail.start_time.split(":").map(Number);
-  const [endH] = avail.end_time.split(":").map(Number);
-
-  for (let h = startH; h < endH; h++) {
-    const slotTime = `${date}T${String(h).padStart(2, "0")}:00:00`;
-    const slotEnd = `${date}T${String(h + 1).padStart(2, "0")}:00:00`;
-
-    const isBusy = appointments?.some(a => {
-      const aStart = new Date(a.start_time).getHours();
-      return aStart === h;
-    });
-
-    if (!isBusy) {
-      slots.push(slotTime);
-    }
+  if (!result.ok) {
+    return NextResponse.json({ error: result.error }, { status: result.status });
   }
 
-  return NextResponse.json({ slots });
+  return NextResponse.json({ slots: result.slots.map((s) => s.start) });
 }

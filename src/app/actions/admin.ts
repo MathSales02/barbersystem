@@ -3,15 +3,36 @@
 import { createClient } from "@/utils/supabase/server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { BARBER_LIMITS } from "@/lib/plans";
+
+type SupabaseServer = Awaited<ReturnType<typeof createClient>>;
 
 // Helpers
-async function getShopId(supabase: any, userId: string) {
+async function getShopId(supabase: SupabaseServer, userId: string): Promise<string | undefined> {
   const { data: shop } = await supabase
     .from("barbershops")
     .select("id")
     .eq("owner_id", userId)
     .single();
   return shop?.id;
+}
+
+/** true se a barbearia ainda pode ter mais um barbeiro ativo no plano atual */
+async function canAddActiveBarber(supabase: SupabaseServer, shopId: string): Promise<boolean> {
+  const { data: shop } = await supabase
+    .from("barbershops")
+    .select("plan")
+    .eq("id", shopId)
+    .single();
+  const limit = BARBER_LIMITS[shop?.plan ?? "free"] ?? BARBER_LIMITS.free;
+  if (!Number.isFinite(limit)) return true;
+
+  const { count } = await supabase
+    .from("barbers")
+    .select("id", { count: "exact", head: true })
+    .eq("barbershop_id", shopId)
+    .eq("is_active", true);
+  return (count ?? 0) < limit;
 }
 
 // --- SERVIÇOS ---
@@ -79,6 +100,10 @@ export async function inviteBarber(formData: FormData): Promise<void> {
   const startTime = formData.get("start_time") as string || "09:00";
   const endTime = formData.get("end_time") as string || "18:00";
 
+  if (!(await canAddActiveBarber(supabase, shopId))) {
+    redirect("/dashboard/equipe?error=limite");
+  }
+
   const { data: newBarber, error } = await supabase.from("barbers").insert([
     {
       barbershop_id: shopId,
@@ -94,6 +119,12 @@ export async function inviteBarber(formData: FormData): Promise<void> {
   }
 
   const barberId = newBarber.id;
+
+  // Convite para o barbeiro criar a conta e ver a própria agenda
+  const { error: inviteError } = await supabase
+    .from("barber_invites")
+    .insert([{ barber_id: barberId, barbershop_id: shopId }]);
+  if (inviteError) console.error("Erro ao criar convite", inviteError);
 
   if (services && services.length > 0) {
     const servicesToInsert = services.map(serviceId => ({
@@ -169,6 +200,10 @@ export async function updateBarberStatus(barberId: string, isActive: boolean): P
 
   const shopId = await getShopId(supabase, user.id);
   if (!shopId) throw new Error("Barbearia não encontrada");
+
+  if (isActive && !(await canAddActiveBarber(supabase, shopId))) {
+    throw new Error("Limite de barbeiros ativos do seu plano atingido. Faça upgrade em Faturamento.");
+  }
 
   const { error } = await supabase
     .from("barbers")

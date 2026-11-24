@@ -3,10 +3,19 @@ import { Button } from "@/components/ui/button";
 import { Clock, TrendingUp, Users, DollarSign, ArrowUpRight, Check, X } from "lucide-react";
 import { createClient } from "@/utils/supabase/server";
 import { updateAppointmentStatus } from "@/app/actions/admin";
+import { redirect } from "next/navigation";
 
 export default async function DashboardPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
+
+  // Barbeiros (sem barbearia própria) têm um painel próprio
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", user?.id)
+    .single();
+  if (profile?.role === "barbeiro") redirect("/dashboard/minha-agenda");
 
   // Buscar a barbearia do usuário logado
   const { data: shop } = await supabase

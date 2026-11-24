@@ -41,6 +41,7 @@ export function BookingFlow({ services, barbers, barbershopId, slug }: BookingFl
   const [loadingSlots, setLoadingSlots] = useState(false);
   const [booking, setBooking] = useState(false);
   const [done, setDone] = useState(false);
+  const [bookingError, setBookingError] = useState<string | null>(null);
 
   // Calendário
   const today = new Date();
@@ -68,7 +69,13 @@ export function BookingFlow({ services, barbers, barbershopId, slug }: BookingFl
     const dateStr = `${calYear}-${String(calMonth + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
     setLoadingSlots(true);
     try {
-      const res = await fetch(`/api/availability?barber_id=${selectedBarber.id}&date=${dateStr}`);
+      const params = new URLSearchParams({
+        barber_id: selectedBarber.id,
+        barbershop_id: barbershopId,
+        service_id: selectedService?.id ?? "",
+        date: dateStr,
+      });
+      const res = await fetch(`/api/availability?${params.toString()}`);
       const data = await res.json();
       setSlots(data.slots || []);
     } finally {
@@ -79,10 +86,8 @@ export function BookingFlow({ services, barbers, barbershopId, slug }: BookingFl
   async function handleBook() {
     if (!selectedService || !selectedBarber || !selectedDate || !selectedSlot) return;
     setBooking(true);
+    setBookingError(null);
     try {
-      const endTime = new Date(selectedSlot);
-      endTime.setMinutes(endTime.getMinutes() + selectedService.duration_minutes);
-
       const res = await fetch("/api/appointments", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -91,7 +96,6 @@ export function BookingFlow({ services, barbers, barbershopId, slug }: BookingFl
           barber_id: selectedBarber.id,
           service_id: selectedService.id,
           start_time: selectedSlot,
-          end_time: endTime.toISOString(),
         }),
       });
 
@@ -102,7 +106,12 @@ export function BookingFlow({ services, barbers, barbershopId, slug }: BookingFl
 
       if (res.ok) {
         setDone(true);
+      } else {
+        const data = await res.json().catch(() => ({}));
+        setBookingError(data.error || "Não foi possível agendar. Tente outro horário.");
       }
+    } catch {
+      setBookingError("Erro de conexão. Tente novamente.");
     } finally {
       setBooking(false);
     }
@@ -121,7 +130,7 @@ export function BookingFlow({ services, barbers, barbershopId, slug }: BookingFl
         </p>
         <p className="text-primary font-medium text-lg mb-8">
           {selectedDate?.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}{" "}
-          às {selectedSlot ? new Date(selectedSlot).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : ""}
+          às {selectedSlot ? new Date(selectedSlot).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" }) : ""}
         </p>
         <Button variant="outline" onClick={() => { setDone(false); setStep(1); setSelectedService(null); setSelectedBarber(null); setSelectedDate(null); setSelectedSlot(null); }}>
           Fazer Novo Agendamento
@@ -300,7 +309,7 @@ export function BookingFlow({ services, barbers, barbershopId, slug }: BookingFl
               ) : (
                 <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2">
                   {slots.map(slot => {
-                    const time = new Date(slot).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+                    const time = new Date(slot).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
                     return (
                       <button
                         key={slot}
@@ -343,13 +352,19 @@ export function BookingFlow({ services, barbers, barbershopId, slug }: BookingFl
             </div>
             <div className="flex justify-between items-center py-3 border-b border-white/10">
               <span className="text-muted-foreground text-sm">Horário</span>
-              <span className="font-bold text-primary">{new Date(selectedSlot).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</span>
+              <span className="font-bold text-primary">{new Date(selectedSlot).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" })}</span>
             </div>
             <div className="flex justify-between items-center py-3">
               <span className="text-muted-foreground text-sm">Total</span>
               <span className="font-bold text-xl text-primary">R$ {Number(selectedService.price).toFixed(2)}</span>
             </div>
           </Card>
+
+          {bookingError && (
+            <div className="p-3 rounded-md bg-red-500/10 border border-red-500/20 text-red-500 text-sm text-center">
+              {bookingError}
+            </div>
+          )}
 
           <Button
             onClick={handleBook}

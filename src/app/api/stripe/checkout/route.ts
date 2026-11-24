@@ -1,60 +1,75 @@
 import { NextResponse } from "next/server";
-import Stripe from "stripe";
 import { createClient } from "@/utils/supabase/server";
+import { getStripe } from "@/lib/stripe";
+import { getSiteUrl } from "@/lib/site-url";
+import { getPriceId, isPeriodKey, isPlanKey, TRIAL_DAYS } from "@/lib/plans";
 
 export async function POST(req: Request) {
   try {
-    const { priceId } = await req.json();
+    const { plan, period } = await req.json();
 
+    if (!isPlanKey(plan) || !isPeriodKey(period)) {
+      return NextResponse.json({ error: "Plano inválido" }, { status: 400 });
+    }
+
+    // O preço é resolvido no servidor: o cliente nunca escolhe um price ID arbitrário
+    const priceId = getPriceId(plan, period);
     if (!priceId) {
-      return new NextResponse("Price ID is required", { status: 400 });
+      console.error(`[STRIPE_CHECKOUT] Preço não configurado para ${plan}/${period}`);
+      return NextResponse.json({ error: "Este plano ainda não está disponível" }, { status: 500 });
     }
 
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
 
     if (!user) {
-      return new NextResponse("Unauthorized", { status: 401 });
+      return NextResponse.json({ error: "Não autenticado" }, { status: 401 });
     }
 
-    // Buscar a barbearia do dono
     const { data: shop } = await supabase
       .from("barbershops")
-      .select("id, stripe_customer_id")
+      .select("id")
       .eq("owner_id", user.id)
       .single();
 
     if (!shop) {
-      return new NextResponse("Barbershop not found", { status: 404 });
+      return NextResponse.json({ error: "Barbearia não encontrada" }, { status: 404 });
     }
 
-    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-      apiVersion: "2026-04-22.dahlia", // Atualizado para a versão mais recente
-    });
+    const { data: billing } = await supabase
+      .from("barbershop_billing")
+      .select("stripe_customer_id, stripe_subscription_id, subscription_status")
+      .eq("barbershop_id", shop.id)
+      .maybeSingle();
 
-    // Create Checkout Session
-    const session = await stripe.checkout.sessions.create({
-      success_url: `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/dashboard?success=true`,
-      cancel_url: `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/dashboard?canceled=true`,
-      payment_method_types: ["card"],
+    // Já tem assinatura ativa: trocar de plano é pelo portal do Stripe
+    if (billing?.stripe_subscription_id && ["active", "trialing", "past_due"].includes(billing.subscription_status ?? "")) {
+      return NextResponse.json({ error: "Você já tem uma assinatura. Use \"Gerenciar assinatura\" para trocar de plano." }, { status: 409 });
+    }
+
+    const siteUrl = getSiteUrl();
+    const isFirstSubscription = !billing?.stripe_subscription_id;
+
+    const session = await getStripe().checkout.sessions.create({
       mode: "subscription",
+      success_url: `${siteUrl}/dashboard/settings/billing?success=true`,
+      cancel_url: `${siteUrl}/dashboard/settings/billing?canceled=true`,
       billing_address_collection: "auto",
-      customer: shop.stripe_customer_id || undefined, // Se já existir, usa. Se não, o Stripe cria um
-      customer_email: shop.stripe_customer_id ? undefined : user.email, // Se não tiver customer, envia o email pra facilitar
-      line_items: [
-        {
-          price: priceId,
-          quantity: 1,
-        },
-      ],
-      metadata: {
-        barbershop_id: shop.id, // VITAL: Para o Webhook saber quem pagou
+      allow_promotion_codes: true,
+      customer: billing?.stripe_customer_id || undefined,
+      customer_email: billing?.stripe_customer_id ? undefined : user.email,
+      client_reference_id: shop.id,
+      line_items: [{ price: priceId, quantity: 1 }],
+      metadata: { barbershop_id: shop.id },
+      subscription_data: {
+        metadata: { barbershop_id: shop.id },
+        ...(isFirstSubscription ? { trial_period_days: TRIAL_DAYS } : {}),
       },
     });
 
     return NextResponse.json({ url: session.url });
-  } catch (error: any) {
+  } catch (error) {
     console.error("[STRIPE_CHECKOUT]", error);
-    return new NextResponse("Internal Error", { status: 500 });
+    return NextResponse.json({ error: "Erro ao iniciar pagamento" }, { status: 500 });
   }
 }

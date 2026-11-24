@@ -15,15 +15,16 @@ export default async function OnboardingPage(props: { searchParams: Promise<{ er
     redirect("/login");
   }
 
-  // Verifica a role do usuário logado
+  // Qualquer usuário logado pode criar sua barbearia (ao criar, vira 'admin').
+  // Barbeiros já vinculados a uma equipe vão para o painel deles.
   const { data: profile } = await supabase
     .from("profiles")
     .select("role")
     .eq("id", user.id)
     .single();
 
-  if (!profile || profile.role !== "admin") {
-    redirect("/meus-agendamentos");
+  if (profile?.role === "barbeiro") {
+    redirect("/dashboard");
   }
 
   // Check if already has a barbershop
@@ -100,15 +101,18 @@ export default async function OnboardingPage(props: { searchParams: Promise<{ er
 
             <div className="space-y-2">
               <label className="text-sm font-medium text-foreground" htmlFor="address">
-                Endereço Completo (Opcional)
+                Endereço Completo (Recomendado)
               </label>
               <Input
                 id="address"
                 name="address"
                 type="text"
-                placeholder="Ex: Av. Paulista, 1000 - São Paulo"
+                placeholder="Ex: Av. Paulista, 1000 - São Paulo, SP"
                 className="bg-black/50 border-white/10 focus-visible:border-primary focus-visible:ring-primary/20"
               />
+              <p className="text-[11px] text-muted-foreground/80 mt-1">
+                Usamos o endereço para exibir sua barbearia para clientes próximos via GPS.
+              </p>
             </div>
 
             <Button type="submit" variant="primary" className="w-full mt-8 h-12 shadow-[0_0_15px_rgba(212,175,55,0.2)] hover:shadow-[0_0_25px_rgba(212,175,55,0.3)]">

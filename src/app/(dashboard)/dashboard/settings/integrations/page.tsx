@@ -10,11 +10,19 @@ export default async function IntegrationsPage() {
   // Buscar barbearia do dono
   const { data: shop } = await supabase
     .from("barbershops")
-    .select("google_access_token")
+    .select("id")
     .eq("owner_id", user?.id)
     .single();
 
-  const isConnected = !!shop?.google_access_token;
+  const { data: integration } = shop
+    ? await supabase
+        .from("barbershop_integrations")
+        .select("google_access_token")
+        .eq("barbershop_id", shop.id)
+        .maybeSingle()
+    : { data: null };
+
+  const isConnected = !!integration?.google_access_token;
 
   return (
     <div className="space-y-8 max-w-3xl">
@@ -52,11 +60,15 @@ export default async function IntegrationsPage() {
                 Conectado
               </Button>
             ) : (
-              <a href="/api/auth/google">
-                <Button variant="primary">
-                  Conectar Conta
-                </Button>
-              </a>
+              <>
+                {/* Link comum (não <Link>): é uma rota de API que redireciona para o Google */}
+                {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+                <a href="/api/auth/google">
+                  <Button variant="primary">
+                    Conectar Conta
+                  </Button>
+                </a>
+              </>
             )}
           </div>
         </div>

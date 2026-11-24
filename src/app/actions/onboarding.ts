@@ -3,6 +3,7 @@
 import { createClient } from "@/utils/supabase/server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { geocodeAndSaveBarbershopAddress } from "./geocode";
 
 export async function createBarbershop(formData: FormData): Promise<void> {
   const supabase = await createClient();
@@ -35,11 +36,11 @@ export async function createBarbershop(formData: FormData): Promise<void> {
     return redirect(`/onboarding?error=slug_taken`);
   }
 
-  // Update user role to admin
-  await supabase
-    .from("profiles")
-    .update({ role: "admin" })
-    .eq("id", user.id);
+  // O papel 'admin' é aplicado pelo banco (trigger trg_new_barbershop).
+
+  if (shop?.address) {
+    await geocodeAndSaveBarbershopAddress(shop.id, shop.address);
+  }
 
   revalidatePath("/", "layout");
   redirect("/dashboard");

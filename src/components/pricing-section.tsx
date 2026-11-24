@@ -5,16 +5,16 @@ import { CheckCircle, Zap, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 
-const PERIODS = [
+export const PERIODS = [
   { key: "mensal",      label: "Mensal",      badge: null },
   { key: "trimestral",  label: "Trimestral",  badge: "Economia" },
   { key: "semestral",   label: "Semestral",   badge: "Desconto" },
   { key: "anual",       label: "Anual",       badge: "Melhor Valor" },
 ] as const;
 
-type Period = typeof PERIODS[number]["key"];
+export type Period = typeof PERIODS[number]["key"];
 
-const PLANS = [
+export const PLANS = [
   {
     key: "solo",
     name: "Solo",
