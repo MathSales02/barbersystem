@@ -337,12 +337,12 @@ export default async function FinanceiroDashboardPage() {
         <Card className="lg:col-span-2 p-6 bg-card/40 border-white/5">
           <h3 className="text-lg font-bold font-heading mb-6">Evolução Mensal (Faturamento)</h3>
           
-          <div className="h-64 w-full flex items-end justify-between gap-6 pb-2 pt-4">
+          <div className="h-64 w-full flex items-end justify-between gap-2 sm:gap-6 pb-2 pt-4 overflow-x-auto custom-scrollbar">
             {faturamentoHistorico.map((value, i) => {
               const percent = (value / maxFaturamentoHistorico) * 80; // limitar a 80% do container
               return (
-                <div key={i} className="flex-1 flex flex-col items-center gap-3 h-full justify-end group">
-                  <span className="text-xs font-bold text-primary opacity-0 group-hover:opacity-100 transition-opacity">
+                <div key={i} className="min-w-[45px] sm:min-w-[auto] flex-1 flex flex-col items-center gap-2 sm:gap-3 h-full justify-end group">
+                  <span className="text-[10px] sm:text-xs font-bold text-primary opacity-0 group-hover:opacity-100 transition-opacity">
                     R$ {value.toFixed(0)}
                   </span>
                   <div className="w-full bg-white/5 rounded-t-lg relative overflow-hidden flex items-end" style={{ height: '100%' }}>
@@ -351,7 +351,7 @@ export default async function FinanceiroDashboardPage() {
                       style={{ height: `${percent}%` }}
                     />
                   </div>
-                  <span className="text-xs text-muted-foreground font-medium">{mesesHistorico[i]}</span>
+                  <span className="text-[10px] sm:text-xs text-muted-foreground font-medium">{mesesHistorico[i]}</span>
                 </div>
               );
             })}
@@ -361,9 +361,9 @@ export default async function FinanceiroDashboardPage() {
         {/* Despesas por Categoria */}
         <Card className="lg:col-span-1 p-6 bg-card/40 border-white/5 flex flex-col justify-between">
           <div>
-            <h3 className="text-lg font-bold font-heading mb-6 flex items-center justify-between">
+            <h3 className="text-lg font-bold font-heading mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <span>Despesas por Categoria</span>
-              <span className="text-xs text-red-400 font-bold">Total: R$ {despesasMes.toFixed(2)}</span>
+              <span className="text-xs text-red-400 font-bold bg-red-400/10 px-2 py-1 rounded-md sm:bg-transparent sm:px-0 sm:py-0 w-fit">Total: R$ {despesasMes.toFixed(2)}</span>
             </h3>
             
             <div className="space-y-4">
@@ -376,9 +376,9 @@ export default async function FinanceiroDashboardPage() {
                   const percent = despesasMes > 0 ? (item.amount / despesasMes) * 100 : 0;
                   return (
                     <div key={i} className="space-y-1.5">
-                      <div className="flex justify-between text-xs font-medium">
-                        <span className="text-foreground">{item.category}</span>
-                        <span className="text-muted-foreground">R$ {item.amount.toFixed(2)} ({percent.toFixed(0)}%)</span>
+                      <div className="flex justify-between text-xs font-medium gap-2">
+                        <span className="text-foreground truncate">{item.category}</span>
+                        <span className="text-muted-foreground shrink-0">R$ {item.amount.toFixed(2)} ({percent.toFixed(0)}%)</span>
                       </div>
                       <div className="w-full bg-white/5 h-2 rounded-full overflow-hidden">
                         <div className="bg-red-400 h-full" style={{ width: `${percent}%` }}></div>
@@ -398,7 +398,7 @@ export default async function FinanceiroDashboardPage() {
 
       {/* --- RANKING DOS BARBEIROS --- */}
       <Card className="p-6 bg-card/40 border-white/5">
-        <h3 className="text-lg font-bold font-heading mb-6 flex items-center justify-between">
+        <h3 className="text-lg font-bold font-heading mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <span>Ranking de Faturamento dos Barbeiros</span>
           <span className="text-xs text-muted-foreground">Baseado nos agendamentos concluídos</span>
         </h3>
@@ -413,17 +413,17 @@ export default async function FinanceiroDashboardPage() {
               const percent = faturamentoMes > 0 ? (barber.total_revenue / faturamentoMes) * 100 : 0;
               return (
                 <div key={barber.id} className="space-y-2">
-                  <div className="flex justify-between items-center text-sm">
-                    <div className="flex items-center gap-3">
-                      <span className="text-xs bg-white/5 text-muted-foreground font-bold w-6 h-6 rounded-full flex items-center justify-center">
+                  <div className="flex justify-between items-center text-sm gap-2">
+                    <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+                      <span className="text-[10px] sm:text-xs bg-white/5 text-muted-foreground font-bold w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center shrink-0">
                         {i + 1}
                       </span>
-                      <span className="font-bold text-foreground">{barber.name}</span>
-                      <span className="text-xs text-muted-foreground">({barber.appointments_count} atendimentos)</span>
+                      <span className="font-bold text-foreground truncate">{barber.name}</span>
+                      <span className="text-[10px] sm:text-xs text-muted-foreground hidden sm:inline">({barber.appointments_count} atendimentos)</span>
                     </div>
-                    <div className="text-right">
-                      <span className="font-bold text-foreground">R$ {barber.total_revenue.toFixed(2)}</span>
-                      <span className="text-xs text-primary font-medium ml-2">Comissão: R$ {barber.commission_amount.toFixed(2)}</span>
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:gap-2 text-right shrink-0">
+                      <span className="font-bold text-foreground text-xs sm:text-sm">R$ {barber.total_revenue.toFixed(2)}</span>
+                      <span className="text-[10px] sm:text-xs text-primary font-medium">Comissão: R$ {barber.commission_amount.toFixed(2)}</span>
                     </div>
                   </div>
                   <div className="w-full bg-white/5 h-2.5 rounded-full overflow-hidden">

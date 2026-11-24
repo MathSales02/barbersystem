@@ -1,25 +1,32 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, MapPin, Scissors, ArrowRight, Calendar, ArrowLeft } from "lucide-react";
+import { Search, MapPin, Scissors, ArrowRight, Calendar, ArrowLeft, Navigation, Loader2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
+import { createClient } from "@/utils/supabase/client";
 
-interface Barbershop {
+export interface Barbershop {
+  id?: string;
   name: string;
   slug: string;
   address: string | null;
+  distance_km?: number;
 }
 
 interface BarbershopsListProps {
   barbershops: Barbershop[];
 }
 
-export function BarbershopsList({ barbershops }: BarbershopsListProps) {
+export function BarbershopsList({ barbershops: initialBarbershops }: BarbershopsListProps) {
   const [searchTerm, setSearchTerm] = useState("");
+  const [barbershops, setBarbershops] = useState<Barbershop[]>(initialBarbershops);
+  const [isLocating, setIsLocating] = useState(false);
+  const [locationError, setLocationError] = useState("");
+  const supabase = createClient();
 
   const filteredShops = barbershops.filter(shop => {
     const term = searchTerm.toLowerCase();
@@ -27,6 +34,48 @@ export function BarbershopsList({ barbershops }: BarbershopsListProps) {
     const addressMatch = shop.address?.toLowerCase().includes(term) || false;
     return nameMatch || addressMatch;
   });
+
+  const handleLocateMe = async () => {
+    if (!navigator.geolocation) {
+      setLocationError("Geolocalização não é suportada no seu navegador.");
+      return;
+    }
+
+    setIsLocating(true);
+    setLocationError("");
+
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const { latitude, longitude } = position.coords;
+        try {
+          const { data, error } = await supabase.rpc("get_closest_barbershops", {
+            user_lat: latitude,
+            user_lon: longitude,
+          });
+
+          if (error) {
+            console.error("Erro ao buscar barbearias:", error);
+            setLocationError("Erro ao conectar com o servidor.");
+          } else if (data && data.length > 0) {
+            setBarbershops(data);
+          } else {
+            setLocationError("Não encontramos barbearias próximas cadastradas com GPS.");
+          }
+        } catch (err) {
+          console.error(err);
+          setLocationError("Erro ao processar localização.");
+        } finally {
+          setIsLocating(false);
+        }
+      },
+      (error) => {
+        console.error("Erro de geolocalização:", error);
+        setLocationError("Não foi possível obter sua localização. Permita o acesso ao GPS.");
+        setIsLocating(false);
+      },
+      { timeout: 10000, enableHighAccuracy: true }
+    );
+  };
 
   // Framer Motion Variants para animação do Grid e Itens
   const containerVariants = {
@@ -77,16 +126,36 @@ export function BarbershopsList({ barbershops }: BarbershopsListProps) {
         </div>
 
         {/* Barra de Pesquisa */}
-        <div className="relative max-w-md">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-          <Input
-            type="text"
-            placeholder="Buscar por nome ou endereço..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10 h-12 bg-black/40 border-white/10 focus-visible:border-primary focus-visible:ring-primary/20 placeholder:text-muted-foreground/60"
-          />
+        <div className="flex flex-col md:flex-row gap-3 max-w-2xl">
+          <div className="relative flex-1">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Input
+              type="text"
+              placeholder="Buscar por nome ou endereço..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-10 h-12 bg-black/40 border-white/10 focus-visible:border-primary focus-visible:ring-primary/20 placeholder:text-muted-foreground/60"
+            />
+          </div>
+          <Button 
+            onClick={handleLocateMe}
+            disabled={isLocating}
+            variant="outline" 
+            className="h-12 border-primary/30 hover:border-primary hover:bg-primary/10 text-primary transition-all flex gap-2 items-center whitespace-nowrap"
+          >
+            {isLocating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Navigation className="w-4 h-4" />}
+            <span>Próximas a mim</span>
+          </Button>
         </div>
+
+        {locationError && (
+          <motion.p 
+            initial={{ opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }}
+            className="text-red-400 text-sm mt-2 px-1"
+          >
+            {locationError}
+          </motion.p>
+        )}
 
         {/* Listagem */}
         <AnimatePresence mode="wait">
@@ -140,6 +209,12 @@ export function BarbershopsList({ barbershops }: BarbershopsListProps) {
                             <p className="text-muted-foreground text-xs flex items-center gap-1.5 leading-normal">
                               <MapPin className="w-3.5 h-3.5 text-primary shrink-0" />
                               <span className="line-clamp-2">{shop.address}</span>
+                            </p>
+                          )}
+                          {shop.distance_km !== undefined && (
+                            <p className="text-primary text-xs font-semibold flex items-center gap-1.5 mt-1 bg-primary/10 w-fit px-2 py-0.5 rounded-full">
+                              <Navigation className="w-3 h-3" />
+                              A {shop.distance_km.toFixed(1)} km de você
                             </p>
                           )}
                         </div>

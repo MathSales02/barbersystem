@@ -219,21 +219,25 @@ export function MyAppointments({ initialAppointments, userName, userEmail }: MyA
                         className="glass-card p-6 rounded-2xl hover:border-white/10 transition-colors flex flex-col md:flex-row justify-between gap-6"
                       >
                         <div className="space-y-4 flex-1">
-                          <div className="flex items-center justify-between md:justify-start gap-4">
-                            <span className="font-bold text-lg">{app.barbershop?.name || "Barbearia"}</span>
-                            {getStatusBadge(app.status)}
+                          <div className="flex items-start justify-between gap-4">
+                            <span className="font-bold text-lg truncate flex-1" title={app.barbershop?.name || "Barbearia"}>
+                              {app.barbershop?.name || "Barbearia"}
+                            </span>
+                            <div className="shrink-0 mt-1">
+                              {getStatusBadge(app.status)}
+                            </div>
                           </div>
 
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-muted-foreground">
-                            <div className="flex items-center gap-2.5">
-                              <Scissors className="w-4 h-4 text-primary shrink-0" />
-                              <span className="text-foreground font-medium">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-muted-foreground min-w-0">
+                            <div className="flex items-start gap-2.5 min-w-0">
+                              <Scissors className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                              <span className="text-foreground font-medium line-clamp-2" title={app.service?.name}>
                                 {app.service?.name || "Serviço"} ({app.service?.duration_minutes} min)
                               </span>
                             </div>
-                            <div className="flex items-center gap-2.5">
-                              <User className="w-4 h-4 text-primary shrink-0" />
-                              <span>Profissional: <strong className="text-foreground">{app.barber?.name || "Qualquer um"}</strong></span>
+                            <div className="flex items-start gap-2.5 min-w-0">
+                              <User className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                              <span className="line-clamp-2">Profissional: <strong className="text-foreground">{app.barber?.name || "Qualquer um"}</strong></span>
                             </div>
                             <div className="flex items-center gap-2.5">
                               <Calendar className="w-4 h-4 text-primary shrink-0" />
@@ -244,9 +248,9 @@ export function MyAppointments({ initialAppointments, userName, userEmail }: MyA
                               <span className="text-primary font-bold text-base">{formatted.time}</span>
                             </div>
                             {app.barbershop?.address && (
-                              <div className="flex items-center gap-2.5 sm:col-span-2">
-                                <MapPin className="w-4 h-4 text-primary shrink-0" />
-                                <span className="truncate">{app.barbershop.address}</span>
+                              <div className="flex items-start gap-2.5 sm:col-span-2 min-w-0">
+                                <MapPin className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                                <span className="line-clamp-2" title={app.barbershop.address}>{app.barbershop.address}</span>
                               </div>
                             )}
                           </div>
@@ -347,27 +351,31 @@ export function MyAppointments({ initialAppointments, userName, userEmail }: MyA
                         className="glass-card p-6 rounded-2xl border-white/5 opacity-70 hover:opacity-90 transition-opacity flex flex-col md:flex-row justify-between gap-6"
                       >
                         <div className="space-y-3 flex-1">
-                          <div className="flex items-center gap-4">
-                            <span className="font-bold text-base text-muted-foreground">{app.barbershop?.name || "Barbearia"}</span>
-                            {getStatusBadge(app.status)}
+                          <div className="flex items-start justify-between gap-4">
+                            <span className="font-bold text-base text-muted-foreground truncate flex-1" title={app.barbershop?.name}>
+                              {app.barbershop?.name || "Barbearia"}
+                            </span>
+                            <div className="shrink-0">
+                              {getStatusBadge(app.status)}
+                            </div>
                           </div>
 
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-muted-foreground">
-                            <div className="flex items-center gap-2">
-                              <Scissors className="w-3.5 h-3.5" />
-                              <span>{app.service?.name || "Serviço"}</span>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-muted-foreground min-w-0">
+                            <div className="flex items-start gap-2 min-w-0">
+                              <Scissors className="w-3.5 h-3.5 mt-0.5 shrink-0" />
+                              <span className="line-clamp-2">{app.service?.name || "Serviço"}</span>
+                            </div>
+                            <div className="flex items-start gap-2 min-w-0">
+                              <User className="w-3.5 h-3.5 mt-0.5 shrink-0" />
+                              <span className="line-clamp-2">Prof.: {app.barber?.name || "Qualquer um"}</span>
                             </div>
                             <div className="flex items-center gap-2">
-                              <User className="w-3.5 h-3.5" />
-                              <span>Profissional: {app.barber?.name || "Qualquer um"}</span>
+                              <Calendar className="w-3.5 h-3.5 shrink-0" />
+                              <span className="truncate">{formatted.date}</span>
                             </div>
                             <div className="flex items-center gap-2">
-                              <Calendar className="w-3.5 h-3.5" />
-                              <span>{formatted.date}</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <Clock className="w-3.5 h-3.5" />
-                              <span>{formatted.time}</span>
+                              <Clock className="w-3.5 h-3.5 shrink-0" />
+                              <span className="truncate">{formatted.time}</span>
                             </div>
                           </div>
                         </div>

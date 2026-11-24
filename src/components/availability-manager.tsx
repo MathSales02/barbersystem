@@ -137,47 +137,51 @@ export function AvailabilityManager({ barbers, barbershopId, initialAvailability
                   : "bg-black/40 border-white/10 opacity-60"
               }`}
             >
-              <div className="flex items-center gap-4 flex-wrap">
-                {/* Toggle do Dia */}
-                <button
-                  onClick={() => toggleDay(day.value)}
-                  className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm transition-all ${
-                    dayAvail.is_active
-                      ? "bg-primary text-black"
-                      : "bg-white/10 text-muted-foreground"
-                  }`}
-                >
-                  {day.label}
-                </button>
+              <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+                {/* Cabeçalho do Dia (Mobile: Flex horizontal, Desktop: Apenas o botão) */}
+                <div className="flex items-center justify-between sm:justify-start">
+                  <button
+                    onClick={() => toggleDay(day.value)}
+                    className={`w-11 h-11 rounded-full flex items-center justify-center font-bold text-sm transition-all shrink-0 ${
+                      dayAvail.is_active
+                        ? "bg-primary text-black"
+                        : "bg-white/10 text-muted-foreground"
+                    }`}
+                  >
+                    {day.label}
+                  </button>
+                  {/* Status texto no mobile */}
+                  <span className="sm:hidden text-sm font-medium text-muted-foreground">
+                    {dayAvail.is_active ? "Trabalha" : "Folga"}
+                  </span>
+                </div>
 
                 {/* Horários */}
                 {dayAvail.is_active ? (
-                  <div className="flex items-center gap-3 flex-wrap flex-1">
-                    <div className="flex items-center gap-2">
-                      <Clock className="w-4 h-4 text-primary" />
-                      <select
-                        value={dayAvail.start_time}
-                        onChange={e => updateTime(day.value, "start_time", e.target.value)}
-                        className="bg-black/60 border border-white/10 rounded-md px-2 py-1 text-sm focus:border-primary outline-none"
-                      >
-                        {TIMES.slice(0, -1).map(t => (
-                          <option key={t} value={t}>{t}</option>
-                        ))}
-                      </select>
-                    </div>
-                    <span className="text-muted-foreground text-sm">até</span>
+                  <div className="flex flex-1 items-center gap-2 bg-black/40 rounded-lg p-2 border border-white/5 w-full">
+                    <Clock className="w-4 h-4 text-primary shrink-0 ml-1 hidden sm:block" />
+                    <select
+                      value={dayAvail.start_time}
+                      onChange={e => updateTime(day.value, "start_time", e.target.value)}
+                      className="bg-transparent border-none outline-none text-sm flex-1 focus:ring-0 text-center sm:text-left text-white"
+                    >
+                      {TIMES.slice(0, -1).map(t => (
+                        <option key={t} value={t} className="bg-black text-white">{t}</option>
+                      ))}
+                    </select>
+                    <span className="text-muted-foreground text-xs font-medium uppercase tracking-wider px-2">até</span>
                     <select
                       value={dayAvail.end_time}
                       onChange={e => updateTime(day.value, "end_time", e.target.value)}
-                      className="bg-black/60 border border-white/10 rounded-md px-2 py-1 text-sm focus:border-primary outline-none"
+                      className="bg-transparent border-none outline-none text-sm flex-1 focus:ring-0 text-center sm:text-right text-white"
                     >
                       {TIMES.slice(1).map(t => (
-                        <option key={t} value={t}>{t}</option>
+                        <option key={t} value={t} className="bg-black text-white">{t}</option>
                       ))}
                     </select>
                   </div>
                 ) : (
-                  <span className="text-sm text-muted-foreground flex-1">Folga</span>
+                  <span className="hidden sm:block text-sm text-muted-foreground flex-1">Dia de descanso</span>
                 )}
               </div>
             </Card>

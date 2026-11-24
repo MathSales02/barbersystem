@@ -136,57 +136,92 @@ export default async function ClientesPage(props: PageProps) {
             </p>
           </Card>
         ) : (
-          <Card className="p-6 bg-card/40 border-white/5">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-white/5 text-xs text-muted-foreground uppercase font-bold">
-                    <th className="pb-3">Cliente</th>
-                    <th className="pb-3">Contato</th>
-                    <th className="pb-3 text-center">Visitas Totais</th>
-                    <th className="pb-3 text-right">Último Atendimento</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {clientsArray.map((client) => {
-                    const lastAppDate = new Date(client.lastAppointment).toLocaleDateString('pt-BR', {
-                      day: '2-digit',
-                      month: 'short',
-                      year: 'numeric'
-                    });
-
-                    return (
-                      <tr key={client.id} className="border-b border-white/5 text-sm hover:bg-white/5 transition-colors">
-                        <td className="py-4">
-                          <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center uppercase font-bold text-sm text-primary border border-primary/10">
-                              {client.name.charAt(0)}
-                            </div>
-                            <span className="font-bold text-foreground">{client.name}</span>
-                          </div>
-                        </td>
-                        <td className="py-4">
-                          <span className="text-muted-foreground flex items-center gap-1.5 text-xs">
-                            <Phone className="w-3.5 h-3.5 text-primary shrink-0" /> {client.phone}
-                          </span>
-                        </td>
-                        <td className="py-4 text-center">
-                          <span className="font-medium bg-primary/10 text-primary border border-primary/20 px-2.5 py-1 rounded-full text-xs">
-                            {client.totalAppointments} {client.totalAppointments === 1 ? 'visita' : 'visitas'}
-                          </span>
-                        </td>
-                        <td className="py-4 text-right">
-                          <span className="text-muted-foreground flex items-center gap-1.5 justify-end text-xs font-medium">
-                            <Calendar className="w-3.5 h-3.5 text-primary" /> {lastAppDate}
-                          </span>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+          <div className="space-y-4">
+            {/* Mobile List (Hidden on md+) */}
+            <div className="grid grid-cols-1 gap-3 md:hidden">
+              {clientsArray.map((client) => {
+                const lastAppDate = new Date(client.lastAppointment).toLocaleDateString('pt-BR', {
+                  day: '2-digit', month: 'short', year: 'numeric'
+                });
+                return (
+                  <Card key={client.id} className="p-4 bg-black/40 border-white/5 flex flex-col gap-3">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center uppercase font-bold text-sm text-primary border border-primary/10 shrink-0">
+                          {client.name.charAt(0)}
+                        </div>
+                        <span className="font-bold text-foreground truncate">{client.name}</span>
+                      </div>
+                      <span className="font-medium bg-primary/10 text-primary border border-primary/20 px-2 py-0.5 rounded-full text-[10px] uppercase tracking-wider shrink-0 ml-2">
+                        {client.totalAppointments} {client.totalAppointments === 1 ? 'visita' : 'visitas'}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between text-xs text-muted-foreground pt-3 border-t border-white/5">
+                       <span className="flex items-center gap-1.5 truncate pr-2">
+                         <Phone className="w-3.5 h-3.5 text-primary shrink-0" /> <span className="truncate">{client.phone}</span>
+                       </span>
+                       <span className="flex items-center gap-1.5 shrink-0">
+                         <Calendar className="w-3.5 h-3.5 text-primary" /> {lastAppDate}
+                       </span>
+                    </div>
+                  </Card>
+                );
+              })}
             </div>
-          </Card>
+
+            {/* Desktop Table (Hidden on small screens) */}
+            <Card className="hidden md:block p-6 bg-card/40 border-white/5">
+              <div className="overflow-x-auto custom-scrollbar">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-white/5 text-xs text-muted-foreground uppercase font-bold">
+                      <th className="pb-3">Cliente</th>
+                      <th className="pb-3">Contato</th>
+                      <th className="pb-3 text-center">Visitas Totais</th>
+                      <th className="pb-3 text-right">Último Atendimento</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {clientsArray.map((client) => {
+                      const lastAppDate = new Date(client.lastAppointment).toLocaleDateString('pt-BR', {
+                        day: '2-digit',
+                        month: 'short',
+                        year: 'numeric'
+                      });
+
+                      return (
+                        <tr key={client.id} className="border-b border-white/5 text-sm hover:bg-white/5 transition-colors">
+                          <td className="py-4">
+                            <div className="flex items-center gap-3">
+                              <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center uppercase font-bold text-sm text-primary border border-primary/10">
+                                {client.name.charAt(0)}
+                              </div>
+                              <span className="font-bold text-foreground">{client.name}</span>
+                            </div>
+                          </td>
+                          <td className="py-4">
+                            <span className="text-muted-foreground flex items-center gap-1.5 text-xs">
+                              <Phone className="w-3.5 h-3.5 text-primary shrink-0" /> {client.phone}
+                            </span>
+                          </td>
+                          <td className="py-4 text-center">
+                            <span className="font-medium bg-primary/10 text-primary border border-primary/20 px-2.5 py-1 rounded-full text-xs">
+                              {client.totalAppointments} {client.totalAppointments === 1 ? 'visita' : 'visitas'}
+                            </span>
+                          </td>
+                          <td className="py-4 text-right">
+                            <span className="text-muted-foreground flex items-center gap-1.5 justify-end text-xs font-medium">
+                              <Calendar className="w-3.5 h-3.5 text-primary" /> {lastAppDate}
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </Card>
+          </div>
         )}
       </div>
     </div>
